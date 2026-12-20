@@ -88,11 +88,26 @@
   let revealed = false;
   let revealT = 0;
 
+  // Ransom-note "SELECTED WORK" cutout sticker title
+  const workTitleCard = {
+    id: "work-title",
+    tex: scene.createTexture(window.Print.selectedWorkTitle()),
+    x: 0,
+    y: 530,
+    z: 10,
+    w: 660,
+    h: 102,
+    rot: -0.01,
+    curl: 0.04,
+    baseCurl: 0.04,
+    shadow: false
+  };
+
   const stampPositions = [
-    { x: -240, y: 540, rot: -0.06 },
-    { x: 230, y: 610, rot: 0.05 },
-    { x: -220, y: 1090, rot: 0.04 },
-    { x: 245, y: 1150, rot: -0.05 }
+    { x: -370, y: 765, w: 280, h: 204, rot: -0.03 },
+    { x: 0,    y: 780, w: 392, h: 284, rot: 0.025 },
+    { x: 370,  y: 765, w: 280, h: 204, rot: -0.025 },
+    { x: 0,    y: 1110, w: 340, h: 248, rot: -0.02 }
   ];
 
   const stamps = data.projects.map((project, i) => {
@@ -109,12 +124,12 @@
       baseY: pos.y,
       z: 8,
       hoverZ: 8,
-      w: 310,
-      h: 380,
+      w: pos.w,
+      h: pos.h,
       rot: -0.18 + i * 0.08,
       baseRot: pos.rot,
-      curl: 0.16,
-      baseCurl: 0.16,
+      curl: 0.14,
+      baseCurl: 0.14,
       tiltX: 0,
       tiltY: 0,
       hidden: false
@@ -149,7 +164,7 @@
     baseCurl: 0.14
   };
 
-  const cards = [heroCard, ...stamps, colourCard, contactCard, ...gallery];
+  const cards = [heroCard, workTitleCard, ...stamps, colourCard, contactCard, ...gallery];
   const nature = window.Nature.create(scene);
   const butterflies = window.Butterflies.create(scene);
   const props = window.Props.create(scene);

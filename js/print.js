@@ -178,21 +178,33 @@
   }
 
   function stamp(project, index) {
-    const w = 440;
-    const h = 540;
+    const w = 580;
+    const h = 420;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
 
-    // Perforated postage stamp silhouette
-    const pad = 16;
-    ctx.save();
-    ctx.fillStyle = project.bg || "#f4eee0";
-    ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+    const inks = [
+      { main: "#c47d24", dark: "#7a4910", paper: "#f8f2e4" },
+      { main: "#2c5838", dark: "#173320", paper: "#f2f4ea" },
+      { main: "#8b3363", dark: "#4f1837", paper: "#f8eff3" },
+      { main: "#2c557a", dark: "#16304a", paper: "#eef3f8" }
+    ];
+    const ink = inks[index % inks.length];
 
-    // Punch scalloped perforations around edges
+    // Perforated horizontal postage stamp silhouette
+    const pad = 14;
+    ctx.save();
+    paper(ctx, w, h, ink.paper, 40 + index * 19);
     ctx.globalCompositeOperation = "destination-out";
-    const r = 9;
-    const step = 26;
+    ctx.fillStyle = "#000";
+    // Trim outer margin
+    ctx.fillRect(0, 0, w, pad);
+    ctx.fillRect(0, h - pad, w, pad);
+    ctx.fillRect(0, 0, pad, h);
+    ctx.fillRect(w - pad, 0, pad, h);
+
+    const r = 6.5;
+    const step = 18;
     for (let x = pad; x <= w - pad; x += step) {
       ctx.beginPath();
       ctx.arc(x, pad, r, 0, Math.PI * 2);
@@ -207,36 +219,95 @@
     }
     ctx.restore();
 
-    // Inner artwork frame
-    const ix = 42;
-    const iy = 66;
-    const iw = w - 84;
-    const ih = 326;
-    window.Paint.landscape(ctx, ix, iy, iw, ih, project.accent, 30 + index * 17);
+    // Ornate double-line engraved border
+    ctx.strokeStyle = ink.main;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(28, 28, w - 56, h - 56);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(36, 36, w - 72, h - 72);
 
-    // Stamp number badge
-    ctx.fillStyle = "rgba(244, 238, 224, 0.92)";
-    ctx.fillRect(ix + 14, iy + 14, 62, 34);
-    ctx.fillStyle = "#1a1815";
-    ctx.font = "600 18px 'Geist Mono', monospace";
-    ctx.fillText(String(index + 1).padStart(2, "0"), ix + 31, iy + 37);
+    // Inner monochrome engraved-style artwork
+    const ix = 52;
+    const iy = 74;
+    const iw = w - 104;
+    const ih = h - 148;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ix, iy, iw, ih);
+    ctx.clip();
+    window.Paint.landscape(ctx, ix, iy, iw, ih, ink.main, 30 + index * 23);
+    // Vintage engraving crosshatch & tint wash
+    ctx.fillStyle = ink.paper;
+    ctx.globalAlpha = 0.24;
+    ctx.fillRect(ix, iy, iw, ih);
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = ink.dark;
+    ctx.lineWidth = 1;
+    for (let y = iy; y < iy + ih; y += 5) {
+      ctx.beginPath();
+      ctx.moveTo(ix, y);
+      ctx.lineTo(ix + iw, y);
+      ctx.stroke();
+    }
+    ctx.restore();
 
-    // Top metadata
-    ctx.fillStyle = "#5a534a";
-    ctx.font = "500 16px 'Geist Mono', monospace";
-    ctx.fillText(project.tag.toUpperCase(), 42, 48);
-    ctx.textAlign = "right";
-    ctx.fillText(project.year, w - 42, 48);
+    ctx.strokeStyle = ink.dark;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ix, iy, iw, ih);
+
+    // Top title ribbon banner
+    ctx.fillStyle = ink.main;
+    ctx.beginPath();
+    ctx.roundRect(w * 0.5 - 165, 22, 330, 42, 6);
+    ctx.fill();
+    ctx.strokeStyle = ink.paper;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = ink.paper;
+    ctx.font = "700 24px 'Fraunces', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(project.title.toUpperCase(), w * 0.5, 44);
+
+    // Top-right circular seal medallion
+    ctx.beginPath();
+    ctx.arc(w - 64, 62, 26, 0, Math.PI * 2);
+    ctx.fillStyle = ink.paper;
+    ctx.fill();
+    ctx.strokeStyle = ink.main;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = ink.dark;
+    ctx.font = "700 16px 'Geist Mono', monospace";
+    ctx.fillText(String(index + 1).padStart(2, "0"), w - 64, 63);
+
+    // Bottom denomination pill badges & tagline
+    const drawBadge = (bx, label) => {
+      ctx.fillStyle = ink.paper;
+      ctx.beginPath();
+      ctx.roundRect(bx - 52, h - 68, 104, 34, 17);
+      ctx.fill();
+      ctx.strokeStyle = ink.main;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = ink.dark;
+      ctx.font = "700 14px 'Geist Mono', monospace";
+      ctx.fillText(label, bx, h - 50);
+    };
+    drawBadge(92, project.year);
+    drawBadge(w - 92, `NO. 0${index + 1}`);
+
+    ctx.fillStyle = ink.dark;
+    ctx.font = "600 13px 'Geist Mono', monospace";
+    ctx.fillText(project.tag.toUpperCase(), w * 0.5, h - 50);
     ctx.textAlign = "left";
 
-    // Bottom title & CTA
-    ctx.fillStyle = "#1a1815";
-    ctx.font = "700 32px 'Fraunces', serif";
-    ctx.fillText(project.title, 42, 444);
-
-    ctx.fillStyle = "#5a534a";
-    ctx.font = "400 17px 'Geist', sans-serif";
-    wrapText(ctx, project.summary, 42, 476, iw, 24);
+    // Subtle blue wavy postmark cancellation on corner
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    window.Paint.postmark(ctx, 92, h - 108, 28, "POST");
+    ctx.restore();
 
     return c;
   }
