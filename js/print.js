@@ -551,7 +551,7 @@
     const h = 640;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
-    const loadedLogos = { lnmiit: null, cbi: null };
+    const loadedLogos = { lnmiit: null, cbi: null, wecare: null, debate: null, stmarys: null };
 
     function render() {
       ctx.clearRect(0, 0, w, h);
@@ -588,74 +588,61 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 1. Real LNMIIT & Central Bank of India cutout stickers with thin white border
-      if (loadedLogos.lnmiit) {
-        ctx.save();
-        ctx.translate(215, 202);
-        ctx.rotate(-0.03);
-        ctx.drawImage(loadedLogos.lnmiit, -loadedLogos.lnmiit.width / 2, -loadedLogos.lnmiit.height / 2);
-        ctx.restore();
-      }
-      if (loadedLogos.cbi) {
-        ctx.save();
-        ctx.translate(455, 202);
-        ctx.rotate(0.05);
-        ctx.drawImage(loadedLogos.cbi, -loadedLogos.cbi.width / 2, -loadedLogos.cbi.height / 2);
-        ctx.restore();
-      }
-
-      // 2. Skill & tool stickers + empty white silhouette stickers
-      const wallItems = [
-        { type: "sticker", label: "FIGMA", bg: "#1a1815", fg: "#ffffff", x: 145, y: 306, rot: 0.04, pill: true },
-        { type: "sticker", label: "REACT", bg: "#e8f4fd", fg: "#0b57a4", x: 300, y: 306, rot: -0.04, pill: false },
-        { type: "blank",   w: 96, h: 64, x: 455, y: 306, rot: 0.05 },
-        { type: "sticker", label: "WEBGL", bg: "#228b3c", fg: "#ffffff", x: 155, y: 392, rot: -0.03, pill: false },
-        { type: "blank",   w: 150, h: 50, x: 330, y: 392, rot: 0.03 },
-        { type: "blank",   w: 92, h: 50, x: 475, y: 392, rot: -0.05 },
-        { type: "sticker", label: "AI + CODE", bg: "#2449a8", fg: "#ffffff", x: 175, y: 470, rot: 0.02, pill: true },
-        { type: "sticker", label: "UI / UX", bg: "#1a1815", fg: "#f5be18", x: 385, y: 470, rot: -0.03, pill: false }
+      // 1. All 5 real cutout vinyl logo stickers
+      const logoSlots = [
+        { key: "lnmiit",  x: 205, y: 196, rot: -0.03 },
+        { key: "cbi",     x: 455, y: 204, rot: 0.05 },
+        { key: "wecare",  x: 145, y: 342, rot: -0.05 },
+        { key: "debate",  x: 315, y: 346, rot: 0.03 },
+        { key: "stmarys", x: 472, y: 348, rot: -0.04 }
       ];
-
-      wallItems.forEach((it) => {
+      logoSlots.forEach((slot) => {
+        const logo = loadedLogos[slot.key];
+        if (!logo) return;
         ctx.save();
-        ctx.translate(it.x, it.y);
-        ctx.rotate(it.rot);
-        ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 4;
-
-        if (it.type === "blank") {
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 14);
-          ctx.fill();
-          ctx.shadowColor = "transparent";
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        } else {
-          ctx.font = "700 22px 'Geist', sans-serif";
-          const tw = ctx.measureText(it.label).width;
-          const bw = tw + 38;
-          const bh = 50;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, it.pill ? 30 : 12);
-          ctx.fill();
-
-          ctx.shadowColor = "transparent";
-          ctx.fillStyle = it.bg;
-          ctx.beginPath();
-          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, it.pill ? 25 : 8);
-          ctx.fill();
-
-          ctx.fillStyle = it.fg;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(it.label, 0, 1);
-        }
+        ctx.translate(slot.x, slot.y);
+        ctx.rotate(slot.rot);
+        ctx.drawImage(logo, -logo.width / 2, -logo.height / 2);
         ctx.restore();
       });
+
+      // 2. Two organic non-rectangular blank white die-cut placeholder stickers
+      // (a) Scalloped starburst seal sticker
+      ctx.save();
+      ctx.translate(168, 474);
+      ctx.rotate(-0.08);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      const pts = 12;
+      for (let i = 0; i < pts * 2; i++) {
+        const a = (i / (pts * 2)) * Math.PI * 2;
+        const r = i % 2 === 0 ? 46 : 38;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // (b) Playful wavy cloud/organic blob sticker
+      ctx.save();
+      ctx.translate(425, 474);
+      ctx.rotate(0.06);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-34, 6, 26, 0, Math.PI * 2);
+      ctx.arc(-6, -12, 30, 0, Math.PI * 2);
+      ctx.arc(28, -4, 26, 0, Math.PI * 2);
+      ctx.arc(38, 16, 20, 0, Math.PI * 2);
+      ctx.arc(-8, 16, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       // Bottom dashed "+ YOUR LOGO HERE" sticker
       ctx.save();
@@ -743,6 +730,9 @@
     };
     loadLogo("lnmiit", "assets/logos/lnmiit.png", 265, 112, 9);
     loadLogo("cbi", "assets/logos/cbi.jpg", 112, 112, 8);
+    loadLogo("wecare", "assets/logos/wecare.jpg", 128, 128, 7);
+    loadLogo("debate", "assets/logos/debate.jpg", 136, 136, 7);
+    loadLogo("stmarys", "assets/logos/stmarys.jpg", 128, 128, 7);
 
     return c;
   }
