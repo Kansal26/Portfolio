@@ -2,10 +2,21 @@
   window.PortfolioData = {
     name: "Aditya Kansal",
     role: "Product Designer & Builder",
+    experience: "Fresher · 1 Internship · Open to Work",
     subtitle: "Designing and building interactive digital products. Open to work.",
-    bio: "I design and engineer thoughtful software, interfaces, and interactive web experiences. This is a placeholder bio — update data.js with your own story, background, and what you're looking for next.",
+    bio: "A product designer & builder. Fresh out of college with hands-on internship experience shipping real interfaces. I love turning ideas into fast, tactile web products—combining design craft with code and AI to ship what I imagine. Next, I want a team where I can learn fast, own my work, and build things people love.",
     email: "adikansal2608@gmail.com",
     location: "India",
+    stickers: [
+      { label: "INTERNSHIP", bg: "#ffffff", fg: "#d93b2b", style: "bold" },
+      { label: "FIGMA", bg: "#1a1815", fg: "#ffffff", style: "pill" },
+      { label: "REACT", bg: "#e8f4fd", fg: "#1b6ca8", style: "bold" },
+      { label: "WEBGL", bg: "#228b3c", fg: "#ffffff", style: "tag" },
+      { label: "AI + CODE", bg: "#2449a8", fg: "#ffffff", style: "pill" },
+      { label: "UI / UX", bg: "#ffffff", fg: "#1a1815", style: "bold" },
+      { label: "PROTOTYPING", bg: "#ff6b35", fg: "#ffffff", style: "tag" },
+      { label: "SHIPPING FAST", bg: "#1a1815", fg: "#f5be18", style: "pill" }
+    ],
     gallery: [
       {
         id: "photo-1",
