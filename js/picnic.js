@@ -282,13 +282,11 @@
     const hitContact = scene.hitCard(contactCard, w.x, w.y);
     if (hitContact) {
       if (hitContact.u > 0.62) {
-        if (hitContact.v < 0.52) {
+        if (hitContact.v < 0.56) {
           window.location.href = `mailto:${data.email}`;
-        } else if (hitContact.v < 0.72) {
-          const link = hitContact.u < 0.8 ? data.links[2] : data.links[1];
-          if (link) window.open(link.href, "_blank", "noreferrer");
         } else {
-          const link = hitContact.u < 0.8 ? data.links[3] : data.links[4];
+          // Bottom-left: LinkedIn, Bottom-right: GitHub
+          const link = hitContact.u < 0.8 ? data.links[2] : data.links[1];
           if (link) window.open(link.href, "_blank", "noreferrer");
         }
       } else {
