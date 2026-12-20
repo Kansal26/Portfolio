@@ -92,63 +92,83 @@
     ],
     projects: [
       {
-        id: "project-one",
-        title: "Project One",
-        tag: "Design + Build",
+        id: "table-mind",
+        title: "TableMind",
+        tag: "Full-Stack · React 19",
         year: "2026",
-        accent: "#d94f3d",
-        bg: "#f6efe2",
-        summary: "An interactive product experience crafted from first principles.",
-        overview: "Replace this with your first project's story, problem statement, process, and measurable outcomes.",
+        accent: "#c47d24",
+        bg: "#f8f2e4",
+        repo: "https://github.com/Kansal26/Table_Mind",
+        summary: "Real-time QR ordering and dining management platform.",
+        overview: "TableMind is a full-stack, real-time QR ordering and dining management platform built with TanStack Start, React 19, Supabase (PostgreSQL), and Tailwind CSS—designed for fast table-side ordering and live kitchen coordination.",
         highlights: [
-          "End-to-end product design and frontend engineering",
-          "Custom micro-interactions and responsive layout",
-          "Shipped to production with measurable user engagement"
+          "Built with TanStack Start, React 19, TypeScript (strict), and Tailwind CSS",
+          "Real-time order state and dining management backed by Supabase PostgreSQL",
+          "Automated CI pipeline with 74 passing tests"
         ]
       },
       {
-        id: "project-two",
-        title: "Project Two",
-        tag: "Product Design",
+        id: "vartalaap-banking",
+        title: "Vartalaap Banking",
+        tag: "Spring Boot · FinTech",
         year: "2025",
-        accent: "#2d6a4f",
-        bg: "#eef4ec",
-        summary: "Streamlining complex workflows into a calm, fast interface.",
-        overview: "Replace this with your second project's case study details, screenshots, and key design decisions.",
+        accent: "#2c5838",
+        bg: "#f2f4ea",
+        repo: "https://github.com/Kansal26/Vartalaap_Banking",
+        summary: "Digital portal & BI system for social security bank schemes.",
+        overview: "A Spring Boot web application and business intelligence portal for digitizing, processing, and auditing central government social security scheme applications (APY, PMJJBY, PMSBY, KVP, and PMMY) across bank branches.",
         highlights: [
-          "Redesigned core navigation and information architecture",
-          "Reduced task completion time across key user flows",
-          "Built a reusable component system for the engineering team"
+          "Built with Java 17/21 and Spring Boot 3.2.3 for branch-level scheme workflows",
+          "Digitizes and audits APY, PMJJBY, PMSBY, KVP, and PMMY applications",
+          "Includes business intelligence tracking and automated build/test checks"
         ]
       },
       {
-        id: "project-three",
-        title: "Project Three",
-        tag: "Research",
-        year: "2025",
-        accent: "#3b5998",
-        bg: "#edf1f7",
-        summary: "Field research and prototyping for next-generation tools.",
-        overview: "Replace this with your third project's research insights, prototypes, and impact.",
+        id: "parakh",
+        title: "Parakh",
+        tag: "AI · DuckDB · MCP",
+        year: "2026",
+        accent: "#8b3363",
+        bg: "#f8eff3",
+        repo: "https://github.com/Kansal26/Parakh",
+        summary: "Conversational BI & governed data cleaning platform.",
+        overview: "Parakh combines conversational business intelligence with governed data cleaning in Python, leveraging DuckDB in-process OLAP, Model Context Protocol (FastMCP), and an interactive Streamlit interface.",
         highlights: [
-          "Conducted qualitative interviews and usability testing",
-          "Synthesized findings into actionable product roadmaps",
-          "Validated concepts through rapid interactive prototypes"
+          "In-process analytical queries powered by DuckDB OLAP",
+          "Model Context Protocol (FastMCP v1.3) integration for structured AI workflows",
+          "Interactive Streamlit UI with governed data cleaning and Ruff code quality"
         ]
       },
       {
-        id: "project-four",
-        title: "Project Four",
-        tag: "Experiment",
-        year: "2024",
-        accent: "#c87d28",
-        bg: "#f9f3e6",
-        summary: "Playful creative coding and tactile web interactions.",
-        overview: "Replace this with your fourth project's technical exploration and creative direction.",
+        id: "nifty-risk-lab",
+        title: "Nifty Risk Lab",
+        tag: "Quant · Python",
+        year: "2026",
+        accent: "#2c557a",
+        bg: "#eef3f8",
+        repo: "https://github.com/Kansal26/Nifty-Risk-Lab",
+        summary: "NIFTY 50 & India VIX market risk analytics lab.",
+        overview: "A disciplined, reproducible finance analytics and market risk laboratory in Python focusing on the NIFTY 50 index and India VIX—built for rigorous equity risk measurement, volatility dynamics, and market regime analysis without look-ahead bias.",
         highlights: [
-          "Procedural visuals rendered in real time on the web",
-          "Focused on tactile motion, sound, and craft",
-          "Lightweight, dependency-free implementation"
+          "Reproducible equity risk measurement and volatility dynamics on NIFTY 50",
+          "India VIX analysis and market regime detection without synthetic data",
+          "Strict anti-look-ahead-bias methodology in Python"
+        ]
+      },
+      {
+        id: "faculty-appraisal",
+        title: "Faculty Appraisal",
+        tag: "Full-Stack · LNMIIT",
+        year: "2026",
+        accent: "#a63a2a",
+        bg: "#f9f0ec",
+        repo: "https://github.com/Sanskriti0805/Faculty_appraisal_system",
+        summary: "End-to-end annual faculty performance appraisal system.",
+        overview: "A full-stack web application built for LNMIIT to manage end-to-end annual faculty performance appraisals, replacing manual paperwork with structured submission, review, and evaluation workflows.",
+        highlights: [
+          "End-to-end digital workflow for annual faculty appraisal submissions and reviews",
+          "Built for LNMIIT institutional evaluation criteria and role-based access",
+          "Full-stack JavaScript architecture with clean modular system design"
         ]
       }
     ]

@@ -93,6 +93,9 @@
     <p id="overview"></p>
     <h2>Highlights</h2>
     <ul id="highlights"></ul>
+    <p id="repo-wrap" style="margin-top:32px;display:none">
+      <a id="repo-link" class="close" style="text-decoration:none;display:inline-block" target="_blank" rel="noreferrer">View on GitHub →</a>
+    </p>
   </article>
 
   <script src="../data.js"></script>
@@ -118,6 +121,10 @@
           li.textContent = h;
           ul.appendChild(li);
         });
+        if (project.repo) {
+          document.getElementById("repo-wrap").style.display = "block";
+          document.getElementById("repo-link").href = project.repo;
+        }
       }
 
       document.getElementById("close-btn").addEventListener("click", () => {

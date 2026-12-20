@@ -334,7 +334,8 @@
       { main: "#c47d24", dark: "#7a4910", paper: "#f8f2e4" },
       { main: "#2c5838", dark: "#173320", paper: "#f2f4ea" },
       { main: "#8b3363", dark: "#4f1837", paper: "#f8eff3" },
-      { main: "#2c557a", dark: "#16304a", paper: "#eef3f8" }
+      { main: "#2c557a", dark: "#16304a", paper: "#eef3f8" },
+      { main: "#a63a2a", dark: "#5e1c12", paper: "#f9f0ec" }
     ];
     const ink = inks[index % inks.length];
 
