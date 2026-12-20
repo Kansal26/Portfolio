@@ -48,64 +48,211 @@
 
   function heroCard(data) {
     const w = 960;
-    const h = 620;
+    const h = 640;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
 
-    paper(ctx, w, h, "#f4eee0", 11);
+    paper(ctx, w, h, "#f5f1e6", 11);
 
-    // Postcard border & divider
-    ctx.strokeStyle = "rgba(26, 24, 21, 0.14)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, w - 48, h - 48);
+    // Classic red & green airmail diagonal striped border
+    ctx.save();
+    const m = 18;
+    const bw = 9;
+    const drawStripes = (x1, y1, x2, y2) => {
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.translate(x1, y1);
+      ctx.rotate(ang);
+      for (let i = 0; i < len; i += 28) {
+        ctx.fillStyle = (Math.floor(i / 28) % 2 === 0) ? "#c8283a" : "#24663c";
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + 15, 0);
+        ctx.lineTo(i + 10, bw);
+        ctx.lineTo(i - 5, bw);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+    drawStripes(m, m, w - m, m);
+    drawStripes(w - m, m, w - m, h - m);
+    drawStripes(w - m, h - m, m, h - m);
+    drawStripes(m, h - m, m, m);
+    ctx.restore();
 
+    // Top centered "P O S T   C A R D" header
+    ctx.fillStyle = "#1c1916";
+    ctx.font = "700 22px 'Geist', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("P  O  S  T     C  A  R  D", w * 0.5, 62);
+    ctx.textAlign = "left";
+
+    // Center vertical divider + rotated edition text
+    ctx.strokeStyle = "rgba(36, 102, 60, 0.45)";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(w * 0.56, 56);
-    ctx.lineTo(w * 0.56, h - 56);
+    ctx.moveTo(w * 0.555, 92);
+    ctx.lineTo(w * 0.555, h - 46);
     ctx.stroke();
 
-    // Left side: name, role, bio
-    ctx.fillStyle = "#c8283a";
-    ctx.font = "500 18px 'Geist Mono', monospace";
-    ctx.fillText("POSTCARD · PORTFOLIO", 54, 78);
+    ctx.save();
+    ctx.translate(w * 0.54, h * 0.54);
+    ctx.rotate(-Math.PI * 0.5);
+    ctx.fillStyle = "rgba(90, 83, 74, 0.55)";
+    ctx.font = "500 10px 'Geist Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${data.name.toUpperCase()} · PORTFOLIO · EDITION OF 2026 · NO. 001`, 0, 0);
+    ctx.restore();
 
-    ctx.fillStyle = "#1a1815";
-    ctx.font = "700 58px 'Fraunces', serif";
-    ctx.fillText(data.name, 54, 154);
+    // Left column: Greeting + bio
+    const firstName = (data.name || "Aditya").split(" ")[0];
+    ctx.fillStyle = "#1c1916";
+    ctx.font = "600 22px 'Geist', sans-serif";
+    ctx.fillText(`Hey I'm ${firstName}`, 60, 134);
 
-    ctx.fillStyle = "#5a534a";
-    ctx.font = "500 22px 'Geist', sans-serif";
-    ctx.fillText(data.role, 54, 198);
+    ctx.fillStyle = "#221e1a";
+    ctx.font = "400 19px 'Geist', sans-serif";
+    wrapText(ctx, data.bio, 60, 178, w * 0.44, 31);
 
-    ctx.fillStyle = "#2b2723";
-    ctx.font = "400 21px 'Geist', sans-serif";
-    wrapText(ctx, data.bio, 54, 260, w * 0.48, 33);
-
-    // Right side: live animated showreel frame + address lines + postmark
-    ctx.strokeStyle = "rgba(26, 24, 21, 0.25)";
-    ctx.setLineDash([5, 4]);
-    ctx.strokeRect(w * 0.6, 54, w * 0.34, 210);
-    ctx.setLineDash([]);
-    drawHeroReel(ctx, 0, data);
-
-    window.Paint.postmark(ctx, w * 0.6 + 24, 250, 34, (data.location || "INDIA").toUpperCase());
-
-    ctx.fillStyle = "#5a534a";
-    ctx.font = "400 16px 'Geist Mono', monospace";
-    const lines = [
-      "TO: CURIOUS VISITOR",
-      "STATUS: OPEN TO WORK",
-      "SCROLL TO DEAL PROJECTS ↓"
+    // Bottom-left 4 skill badges: RESEARCH, DESIGN, PROTOTYPE, BUILD
+    const badges = [
+      { label: "RESEARCH", color: "#2d7d46", shape: "scallop", icon: "search" },
+      { label: "DESIGN", color: "#d9432b", shape: "arch", icon: "pen" },
+      { label: "PROTOTYPE", color: "#2449b8", shape: "round", icon: "plane" },
+      { label: "BUILD", color: "#ebb026", shape: "gear", icon: "blocks" }
     ];
-    lines.forEach((txt, i) => {
-      const ly = 340 + i * 72;
-      ctx.fillText(txt, w * 0.6, ly - 10);
+    badges.forEach((b, i) => {
+      const bx = 94 + i * 106;
+      const by = 528;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = "#1c1916";
+      ctx.lineWidth = 2;
+
       ctx.beginPath();
-      ctx.moveTo(w * 0.6, ly);
-      ctx.lineTo(w - 54, ly);
-      ctx.strokeStyle = "rgba(26, 24, 21, 0.22)";
+      if (b.shape === "scallop" || b.shape === "gear") {
+        const pts = b.shape === "gear" ? 8 : 10;
+        for (let k = 0; k < pts * 2; k++) {
+          const a = (k / (pts * 2)) * Math.PI * 2;
+          const r = k % 2 === 0 ? 33 : 26;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+      } else if (b.shape === "arch") {
+        ctx.moveTo(-27, 28);
+        ctx.lineTo(-27, -4);
+        ctx.arc(0, -4, 27, Math.PI, 0);
+        ctx.lineTo(27, 28);
+        ctx.closePath();
+      } else {
+        ctx.roundRect(-29, -29, 58, 58, 13);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Simple crisp white icon inside each badge
+      ctx.strokeStyle = b.shape === "gear" ? "#1c1916" : "#ffffff";
+      ctx.fillStyle = b.shape === "gear" ? "#1c1916" : "#ffffff";
+      ctx.lineWidth = 3;
+      if (b.icon === "search") {
+        ctx.beginPath();
+        ctx.arc(-3, -3, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(5, 5);
+        ctx.lineTo(13, 13);
+        ctx.stroke();
+      } else if (b.icon === "pen") {
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(10, 4);
+        ctx.lineTo(0, 14);
+        ctx.lineTo(-10, 4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (b.icon === "plane") {
+        ctx.beginPath();
+        ctx.moveTo(-14, 2);
+        ctx.lineTo(14, -12);
+        ctx.lineTo(4, 14);
+        ctx.lineTo(-1, 4);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-13, 2, 11, 11);
+        ctx.fillRect(2, 2, 11, 11);
+        ctx.fillRect(-5.5, -12, 11, 11);
+      }
+
+      ctx.fillStyle = "#1c1916";
+      ctx.font = "600 10px 'Geist Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(b.label, 0, 49);
+      ctx.restore();
+    });
+
+    // Right column: Blue circular "OPEN TO WORK" stamp + mini project stamp
+    ctx.save();
+    ctx.translate(658, 174);
+    ctx.strokeStyle = "rgba(36, 73, 168, 0.72)";
+    ctx.fillStyle = "rgba(36, 73, 168, 0.8)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 50, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = "700 11px 'Geist Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("OPEN TO WORK", 0, -37);
+    ctx.fillText("DEC 20", 0, -3);
+    ctx.font = "600 10px 'Geist Mono', monospace";
+    ctx.fillText("2026", 0, 12);
+    ctx.fillText("PORTFOLIO", 0, 43);
+    ctx.restore();
+
+    // Mini perforated stamp top-right
+    ctx.save();
+    ctx.fillStyle = "#f4efe2";
+    ctx.fillRect(722, 112, 170, 114);
+    ctx.strokeStyle = "#c47d24";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(728, 118, 158, 102);
+    window.Paint.landscape(ctx, 734, 124, 146, 90, "#c47d24", 18);
+    ctx.restore();
+
+    // Three clean address lines on the right
+    const rx = 574;
+    const rw = 326;
+    const addr = [
+      { text: data.name, font: "700 28px 'Geist', sans-serif", y: 316 },
+      { text: data.role, font: "500 22px 'Geist', sans-serif", y: 386 },
+      { text: data.experience || "Fresher · Open to Work", font: "400 20px 'Geist', sans-serif", y: 456 }
+    ];
+    addr.forEach((a) => {
+      ctx.fillStyle = "#1c1916";
+      ctx.font = a.font;
+      ctx.fillText(a.text, rx, a.y);
+      ctx.strokeStyle = "rgba(28, 25, 22, 0.25)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(rx, a.y + 16);
+      ctx.lineTo(rx + rw, a.y + 16);
       ctx.stroke();
     });
+
+    // Bottom-right edition mark
+    ctx.fillStyle = "rgba(90, 83, 74, 0.65)";
+    ctx.font = "500 11px 'Geist Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("NO. 001 · PRINTED 2026", w - 44, h - 42);
+    ctx.textAlign = "left";
 
     return c;
   }
@@ -313,33 +460,161 @@
   }
 
   function contactCard(data) {
-    const w = 780;
-    const h = 420;
+    const w = 960;
+    const h = 640;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
 
-    paper(ctx, w, h, "#f6f0e2", 99);
-    ctx.strokeStyle = "#c8283a";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, w - 40, h - 40);
+    // Warm sunny yellow card base
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 14);
+    ctx.clip();
+    ctx.fillStyle = "#f5be18";
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = "#c8283a";
+    // Royal-blue scalloped awning header
+    ctx.fillStyle = "#2449a8";
+    ctx.fillRect(0, 0, w, 108);
+    for (let x = 20; x < w + 20; x += 40) {
+      ctx.beginPath();
+      ctx.arc(x, 108, 20, 0, Math.PI);
+      ctx.fill();
+    }
+
+    // Header script title: "✦ Be the next sticker. ✦"
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "400 54px 'Yellowtail', cursive";
+    ctx.textAlign = "center";
+    ctx.fillText("✦  Be the next sticker.  ✦", w * 0.5, 76);
+
+    // Vertical dotted divider
+    ctx.strokeStyle = "rgba(28, 25, 22, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 8]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.6, 152);
+    ctx.lineTo(w * 0.6, h - 42);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Left side: Rich fresher die-cut sticker wall (Internship + Core Skills + Tools)
+    const stickers = data.stickers || [];
+    const positions = [
+      { x: 165, y: 198, rot: -0.04 },
+      { x: 395, y: 198, rot: 0.05 },
+      { x: 145, y: 288, rot: 0.03 },
+      { x: 320, y: 288, rot: -0.05 },
+      { x: 475, y: 288, rot: 0.04 },
+      { x: 165, y: 378, rot: -0.03 },
+      { x: 385, y: 378, rot: 0.04 },
+      { x: 275, y: 458, rot: -0.02 }
+    ];
+
+    stickers.forEach((st, i) => {
+      const pos = positions[i % positions.length];
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(pos.rot);
+      ctx.font = "700 22px 'Geist', sans-serif";
+      const tw = ctx.measureText(st.label).width;
+      const bw = tw + 40;
+      const bh = 52;
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+
+      // White die-cut border
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, st.style === "pill" ? 32 : 12);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = st.bg;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, st.style === "pill" ? 26 : 8);
+      ctx.fill();
+
+      ctx.fillStyle = st.fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(st.label, 0, 1);
+      ctx.restore();
+    });
+
+    // Bottom dashed "+ YOUR LOGO HERE" sticker
+    ctx.save();
+    ctx.translate(290, 556);
+    ctx.fillStyle = "#fbf6e8";
+    ctx.beginPath();
+    ctx.roundRect(-105, -34, 210, 68, 16);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(28, 25, 22, 0.35)";
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-97, -26, 194, 52);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#3a342e";
     ctx.font = "600 18px 'Geist Mono', monospace";
-    ctx.fillText("GET IN TOUCH", 54, 78);
+    ctx.textAlign = "center";
+    ctx.fillText("+", 0, -4);
+    ctx.font = "600 11px 'Geist Mono', monospace";
+    ctx.fillText("YOUR LOGO HERE", 0, 16);
+    ctx.restore();
 
-    ctx.fillStyle = "#1a1815";
-    ctx.font = "700 44px 'Fraunces', serif";
-    ctx.fillText("Let's build something", 54, 142);
+    // Right side: "Say hi to me" + Email pill + 2x2 Social & Resume stickers
+    ctx.fillStyle = "#2449a8";
+    ctx.font = "400 38px 'Yellowtail', cursive";
+    ctx.textAlign = "center";
+    ctx.fillText("Say hi to me", 772, 186);
 
-    ctx.fillStyle = "#0b57d0";
-    ctx.font = "500 26px 'Geist Mono', monospace";
-    ctx.fillText(data.email, 54, 214);
+    // Email pill button
+    ctx.save();
+    ctx.translate(772, 260);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(-114, -40, 228, 80, 40);
+    ctx.fill();
+    ctx.fillStyle = "#2449b8";
+    ctx.beginPath();
+    ctx.roundRect(-108, -34, 216, 68, 34);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 24px 'Geist', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✉  Email", 0, 1);
+    ctx.restore();
 
-    ctx.fillStyle = "#5a534a";
-    ctx.font = "400 20px 'Geist', sans-serif";
-    ctx.fillText("Click this card to send an email, or open the minimal view.", 54, 274);
+    // 2x2 Social & Resume stickers
+    const socials = [
+      { label: "in", x: 700, y: 392, bg: "#0a66c2", fg: "#ffffff" },
+      { label: "GH", x: 844, y: 392, bg: "#24292f", fg: "#ffffff" },
+      { label: "𝕏",  x: 700, y: 526, bg: "#141414", fg: "#ffffff" },
+      { label: "CV", x: 844, y: 526, bg: "#f6f1e4", fg: "#1c1916" }
+    ];
+    socials.forEach((s) => {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(-52, -52, 104, 104, 22);
+      ctx.fill();
+      ctx.fillStyle = s.bg;
+      ctx.beginPath();
+      ctx.roundRect(-46, -46, 92, 92, 18);
+      ctx.fill();
+      ctx.fillStyle = s.fg;
+      ctx.font = "700 36px 'Geist', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.label, 0, 2);
+      ctx.restore();
+    });
 
-    window.Paint.postmark(ctx, w - 135, 130, 44, "HELLO");
+    ctx.restore();
     return c;
   }
 
