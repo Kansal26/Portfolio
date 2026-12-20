@@ -2,7 +2,7 @@
   function drawLineArt(ctx, w, h) {
     ctx.save();
 
-    // Clear, inviting header badge so visitors immediately know it's interactive
+    // Clear, inviting header badge
     ctx.fillStyle = "#c8283a";
     ctx.beginPath();
     ctx.roundRect(36, 22, 232, 34, 17);
@@ -18,152 +18,170 @@
     ctx.fillText("Pick a color below & paint inside the lines ↓", w - 38, 44);
     ctx.textAlign = "left";
 
-    // Main coloring book frame
-    ctx.strokeStyle = "#1f1b17";
-    ctx.lineWidth = 3.5;
+    // Inner art border with rounded corners
+    ctx.strokeStyle = "#1d1916";
+    ctx.lineWidth = 3.2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeRect(36, 70, w - 72, h - 104);
-
-    // 1. Smiling Sun (top-left)
-    const sx = 126, sy = 152;
     ctx.beginPath();
-    ctx.arc(sx, sy, 36, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(sx + Math.cos(a) * 46, sy + Math.sin(a) * 46);
-      ctx.lineTo(sx + Math.cos(a) * 60, sy + Math.sin(a) * 60);
-      ctx.stroke();
-    }
-    // Tiny smile
-    ctx.beginPath();
-    ctx.arc(sx - 11, sy - 5, 3, 0, Math.PI * 2);
-    ctx.arc(sx + 11, sy - 5, 3, 0, Math.PI * 2);
-    ctx.fillStyle = "#1f1b17";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(sx, sy + 2, 12, 0.2, Math.PI - 0.2);
+    ctx.roundRect(36, 70, w - 72, h - 104, 14);
     ctx.stroke();
 
-    // 2. Fluffy Clouds (top-right)
-    function drawCloud(cx, cy, sc) {
-      ctx.beginPath();
-      ctx.moveTo(cx - 42 * sc, cy + 14 * sc);
-      ctx.arc(cx - 24 * sc, cy + 4 * sc, 20 * sc, Math.PI * 0.5, Math.PI * 1.45);
-      ctx.arc(cx, cy - 8 * sc, 26 * sc, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.arc(cx + 28 * sc, cy + 4 * sc, 18 * sc, Math.PI * 1.5, Math.PI * 0.5);
-      ctx.closePath();
-      ctx.stroke();
-    }
-    drawCloud(540, 146, 1.05);
-    drawCloud(355, 130, 0.72);
-
-    // 3. Rolling Picnic Meadow
+    // 1. Large Botanical Monstera Leaf (left side, organic Bezier curves)
+    ctx.save();
+    ctx.translate(155, 290);
+    ctx.rotate(-0.18);
     ctx.beginPath();
-    ctx.moveTo(36, h - 128);
-    ctx.quadraticCurveTo(w * 0.3, h - 190, w * 0.58, h - 135);
-    ctx.quadraticCurveTo(w * 0.8, h - 98, w - 36, h - 148);
-    ctx.stroke();
-
-    // 4. Cozy Picnic Basket (left-center)
-    const bx = 175, by = 320;
-    ctx.beginPath();
-    ctx.moveTo(bx - 64, by);
-    ctx.lineTo(bx + 64, by);
-    ctx.lineTo(bx + 52, by + 76);
-    ctx.lineTo(bx - 52, by + 76);
+    ctx.moveTo(0, 115);
+    ctx.bezierCurveTo(-18, 55, -78, 35, -82, -20);
+    ctx.bezierCurveTo(-84, -68, -42, -112, 0, -124);
+    ctx.bezierCurveTo(42, -112, 84, -68, 82, -20);
+    ctx.bezierCurveTo(78, 35, 18, 55, 0, 115);
     ctx.closePath();
     ctx.stroke();
-    // Basket lid & weave lines
-    ctx.strokeRect(bx - 70, by - 16, 140, 16);
-    for (let x = bx - 36; x <= bx + 36; x += 24) {
+    // Center midrib & leaf cutouts
+    ctx.beginPath();
+    ctx.moveTo(0, 138);
+    ctx.quadraticCurveTo(4, 20, 0, -116);
+    ctx.stroke();
+    const veins = [[-52, -46], [52, -46], [-60, -4], [60, -4], [-42, 34], [42, 34]];
+    veins.forEach(([vx, vy]) => {
       ctx.beginPath();
-      ctx.moveTo(x, by);
-      ctx.lineTo(x, by + 76);
+      ctx.moveTo(0, vy + 14);
+      ctx.quadraticCurveTo(vx * 0.5, vy + 4, vx, vy);
       ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(bx - 58, by + 38);
-    ctx.lineTo(bx + 58, by + 38);
-    ctx.stroke();
-    // Basket handle arch
-    ctx.beginPath();
-    ctx.arc(bx, by - 16, 46, Math.PI, 0);
-    ctx.stroke();
+    });
+    ctx.restore();
 
-    // 5. Potted Daisy Plant (center-right)
-    const px = 425, py = 340;
-    // Terracotta pot
+    // 2. Steaming Ceramic Espresso Cup & Saucer (center)
+    ctx.save();
+    ctx.translate(365, 348);
+    // Saucer
     ctx.beginPath();
-    ctx.moveTo(px - 34, py);
-    ctx.lineTo(px + 34, py);
-    ctx.lineTo(px + 26, py + 58);
-    ctx.lineTo(px - 26, py + 58);
+    ctx.ellipse(0, 44, 96, 22, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Cup body
+    ctx.beginPath();
+    ctx.moveTo(-64, -36);
+    ctx.bezierCurveTo(-64, 28, -44, 44, 0, 44);
+    ctx.bezierCurveTo(44, 44, 64, 28, 64, -36);
     ctx.closePath();
     ctx.stroke();
-    ctx.strokeRect(px - 40, py - 12, 80, 12);
-
-    // Stem + leaves
+    // Cup rim ellipse
     ctx.beginPath();
-    ctx.moveTo(px, py - 12);
-    ctx.quadraticCurveTo(px - 8, py - 60, px, py - 102);
+    ctx.ellipse(0, -36, 64, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Curved handle
+    ctx.beginPath();
+    ctx.moveTo(62, -22);
+    ctx.bezierCurveTo(104, -22, 102, 22, 54, 20);
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(px - 24, py - 44, 20, 10, -0.5, 0, Math.PI * 2);
+    ctx.moveTo(62, -10);
+    ctx.bezierCurveTo(86, -10, 86, 10, 56, 10);
     ctx.stroke();
+    // Heart latte art inside rim
     ctx.beginPath();
-    ctx.ellipse(px + 24, py - 56, 20, 10, 0.5, 0, Math.PI * 2);
+    ctx.moveTo(0, -30);
+    ctx.bezierCurveTo(-14, -44, -24, -32, 0, -24);
+    ctx.bezierCurveTo(24, -32, 14, -44, 0, -30);
     ctx.stroke();
-
-    // Big Daisy petals
-    const fx = px, fy = py - 126;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
+    // Wavy steam curls
+    [-22, 0, 22].forEach((sx, i) => {
       ctx.beginPath();
-      ctx.ellipse(fx + Math.cos(a) * 28, fy + Math.sin(a) * 28, 17, 10, a, 0, Math.PI * 2);
+      ctx.moveTo(sx, -60);
+      ctx.bezierCurveTo(sx - 12, -82, sx + 14, -102, sx - 4, -124 - i * 6);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 3. Flaky Croissant (bottom-right)
+    ctx.save();
+    ctx.translate(565, 360);
+    ctx.rotate(-0.12);
+    ctx.beginPath();
+    ctx.moveTo(-68, 22);
+    ctx.bezierCurveTo(-62, -28, -24, -44, 0, -44);
+    ctx.bezierCurveTo(24, -44, 62, -28, 68, 22);
+    ctx.bezierCurveTo(46, 36, 22, 16, 0, 16);
+    ctx.bezierCurveTo(-22, 16, -46, 36, -68, 22);
+    ctx.closePath();
+    ctx.stroke();
+    // Croissant segment arcs
+    [-34, -12, 12, 34].forEach((cx) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, -38 + Math.abs(cx) * 0.35);
+      ctx.quadraticCurveTo(cx * 1.15, -6, cx * 0.9, 18);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 4. Blooming Tulip & Botanical Sprig (top-right)
+    ctx.save();
+    ctx.translate(565, 195);
+    ctx.rotate(0.14);
+    // Tulip petals
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.bezierCurveTo(-36, 6, -42, -46, -16, -64);
+    ctx.quadraticCurveTo(-4, -36, 0, -28);
+    ctx.quadraticCurveTo(4, -36, 16, -64);
+    ctx.bezierCurveTo(42, -46, 36, 6, 0, 12);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-14, -52);
+    ctx.quadraticCurveTo(0, -82, 14, -52);
+    ctx.stroke();
+    // Stem & curved leaf
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.quadraticCurveTo(-6, 52, 4, 90);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 68);
+    ctx.bezierCurveTo(-34, 52, -42, 22, -16, 12);
+    ctx.bezierCurveTo(-8, 36, -4, 52, 0, 68);
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Sparkle Stars (accent details)
+    function drawStar(cx, cy, r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+      ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - r);
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.arc(fx, fy, 15, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 6. Cute Butterfly (right)
-    const ux = 585, uy = 250;
-    ctx.beginPath();
-    ctx.ellipse(ux - 18, uy - 12, 18, 13, -0.4, 0, Math.PI * 2);
-    ctx.ellipse(ux + 18, uy - 12, 18, 13, 0.4, 0, Math.PI * 2);
-    ctx.ellipse(ux - 14, uy + 10, 13, 10, 0.4, 0, Math.PI * 2);
-    ctx.ellipse(ux + 14, uy + 10, 13, 10, -0.4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(ux, uy, 4, 18, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    drawStar(280, 146, 18);
+    drawStar(462, 134, 14);
+    drawStar(250, 396, 12);
 
     ctx.restore();
   }
 
   function drawStarterHint(pCtx) {
-    // A couple of inviting starter crayon strokes in the sun & daisy center so users instantly get it
+    // Soft starter strokes inside the monstera leaf & tulip so visitors immediately see it's drawable
     pCtx.save();
     pCtx.lineCap = "round";
     pCtx.lineJoin = "round";
-    pCtx.globalAlpha = 0.72;
+    pCtx.globalAlpha = 0.65;
 
-    pCtx.strokeStyle = "#e09f3e";
-    pCtx.lineWidth = 22;
+    pCtx.strokeStyle = "#2d6a4f";
+    pCtx.lineWidth = 24;
     pCtx.beginPath();
-    pCtx.moveTo(106, 146);
-    pCtx.lineTo(146, 142);
-    pCtx.lineTo(114, 164);
+    pCtx.moveTo(126, 250);
+    pCtx.lineTo(175, 240);
+    pCtx.lineTo(138, 286);
     pCtx.stroke();
 
     pCtx.strokeStyle = "#d94f3d";
-    pCtx.lineWidth = 18;
+    pCtx.lineWidth = 20;
     pCtx.beginPath();
-    pCtx.moveTo(416, 214);
-    pCtx.lineTo(434, 214);
+    pCtx.moveTo(558, 165);
+    pCtx.lineTo(576, 178);
     pCtx.stroke();
     pCtx.restore();
   }
@@ -186,7 +204,7 @@
     out.height = h;
     const oCtx = out.getContext("2d");
 
-    window.Print.paper(bCtx, w, h, "#f7f2e7", 55);
+    window.Print.paper(bCtx, w, h, "#f8f4ea", 55);
     drawStarterHint(pCtx);
 
     let color = "#d94f3d";
