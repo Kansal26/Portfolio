@@ -131,10 +131,10 @@
     }));
 
     const items = [
-      { id: "coffee", x: 390, y: -180, z: 14, w: 184, h: 184, r: 76, rotZ: 0.35, level: 1, sipPulse: 0 },
-      { id: "camera", x: -410, y: 310, z: 18, w: 210, h: 210, r: 86, rotZ: -0.22, flash: 0, recoil: 0 },
-      { id: "radio", x: 430, y: 920, z: 18, w: 214, h: 214, r: 88, rotZ: 0.16, pulse: 0, bobPhase: 0 },
-      { id: "cap", x: -390, y: 1520, z: 16, baseZ: 16, w: 196, h: 196, r: 82, rotZ: -0.32, flipped: false, flipT: 1 }
+      { id: "cap", x: -495, y: -235, z: 16, baseZ: 16, w: 340, h: 340, r: 120, rotZ: -0.14, flipped: false, flipT: 1 },
+      { id: "coffee", x: 415, y: -255, z: 14, w: 235, h: 235, r: 92, rotZ: 0.08, level: 1, sipPulse: 0 },
+      { id: "radio", x: -350, y: 265, z: 18, w: 270, h: 270, r: 105, rotZ: -0.06, pulse: 0, bobPhase: 0 },
+      { id: "camera", x: 380, y: 275, z: 18, w: 255, h: 255, r: 100, rotZ: -0.58, flash: 0, recoil: 0 }
     ];
 
     function hit(wx, wy) {
