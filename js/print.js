@@ -498,49 +498,99 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Left side: Rich fresher die-cut sticker wall (Internship + Core Skills + Tools)
-    const stickers = data.stickers || [];
-    const positions = [
-      { x: 165, y: 198, rot: -0.04 },
-      { x: 395, y: 198, rot: 0.05 },
-      { x: 145, y: 288, rot: 0.03 },
-      { x: 320, y: 288, rot: -0.05 },
-      { x: 475, y: 288, rot: 0.04 },
-      { x: 165, y: 378, rot: -0.03 },
-      { x: 385, y: 378, rot: 0.04 },
-      { x: 275, y: 458, rot: -0.02 }
+    // Left side: Central Bank of India logo sticker + core skill stickers + empty white placeholder stickers
+    // 1. Central Bank of India prominent die-cut logo sticker (top-left)
+    ctx.save();
+    ctx.translate(288, 198);
+    ctx.rotate(-0.025);
+    ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(-210, -40, 420, 80, 18);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // Iconic red & blue circular emblem mark
+    ctx.save();
+    ctx.translate(-164, 0);
+    ctx.fillStyle = "#005baa";
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e31e24";
+    ctx.beginPath();
+    ctx.arc(4, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(-5, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#005baa";
+    ctx.font = "700 24px 'Geist', sans-serif";
+    ctx.fillText("Central Bank of India", -126, -6);
+    ctx.fillStyle = "#e31e24";
+    ctx.font = "600 11px 'Geist Mono', monospace";
+    ctx.fillText("INTERNSHIP · CENTRAL TO YOU SINCE 1911", -126, 17);
+    ctx.restore();
+
+    // 2. Skill & tool stickers + empty white silhouette stickers (like the reference wall)
+    const wallItems = [
+      { type: "sticker", label: "FIGMA", bg: "#1a1815", fg: "#ffffff", x: 145, y: 296, rot: 0.04, pill: true },
+      { type: "sticker", label: "REACT", bg: "#e8f4fd", fg: "#0b57a4", x: 300, y: 296, rot: -0.04, pill: false },
+      { type: "blank",   w: 96, h: 66, x: 455, y: 296, rot: 0.05 },
+      { type: "sticker", label: "WEBGL", bg: "#228b3c", fg: "#ffffff", x: 155, y: 386, rot: -0.03, pill: false },
+      { type: "blank",   w: 150, h: 52, x: 330, y: 386, rot: 0.03 },
+      { type: "blank",   w: 92, h: 52, x: 475, y: 386, rot: -0.05 },
+      { type: "sticker", label: "AI + CODE", bg: "#2449a8", fg: "#ffffff", x: 175, y: 468, rot: 0.02, pill: true },
+      { type: "sticker", label: "UI / UX", bg: "#1a1815", fg: "#f5be18", x: 385, y: 468, rot: -0.03, pill: false }
     ];
 
-    stickers.forEach((st, i) => {
-      const pos = positions[i % positions.length];
+    wallItems.forEach((it) => {
       ctx.save();
-      ctx.translate(pos.x, pos.y);
-      ctx.rotate(pos.rot);
-      ctx.font = "700 22px 'Geist', sans-serif";
-      const tw = ctx.measureText(st.label).width;
-      const bw = tw + 40;
-      const bh = 52;
-
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot);
       ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
 
-      // White die-cut border
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, st.style === "pill" ? 32 : 12);
-      ctx.fill();
+      if (it.type === "blank") {
+        // Empty white die-cut sticker placeholder (matching reference)
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 14);
+        ctx.fill();
+        // Subtle inner peel-off shadow
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.font = "700 22px 'Geist', sans-serif";
+        const tw = ctx.measureText(it.label).width;
+        const bw = tw + 38;
+        const bh = 50;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, it.pill ? 30 : 12);
+        ctx.fill();
 
-      ctx.shadowColor = "transparent";
-      ctx.fillStyle = st.bg;
-      ctx.beginPath();
-      ctx.roundRect(-bw / 2, -bh / 2, bw, bh, st.style === "pill" ? 26 : 8);
-      ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = it.bg;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, it.pill ? 25 : 8);
+        ctx.fill();
 
-      ctx.fillStyle = st.fg;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(st.label, 0, 1);
+        ctx.fillStyle = it.fg;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.label, 0, 1);
+      }
       ctx.restore();
     });
 
@@ -725,22 +775,23 @@
       ctx.fillStyle = sun;
       ctx.fillRect(pad, pad, pw, ph);
 
-      // Fun hand-scrawled yellow marker text: "Psst. CHECK THE BACK"
+      // Bold retro yellow script & display text: "Psst. CHECK THE BACK"
       ctx.save();
-      ctx.translate(w * 0.49, h * 0.52);
+      ctx.translate(w * 0.48, h * 0.52);
       ctx.rotate(-0.07);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.shadowColor = "rgba(18, 28, 12, 0.5)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      ctx.fillStyle = "#f5df2e";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = "#f2dc24";
 
-      ctx.font = "400 84px 'Permanent Marker', cursive";
-      ctx.fillText("Psst.", -72, -88);
-      ctx.font = "400 78px 'Permanent Marker', cursive";
-      ctx.fillText("CHECK", 6, -4);
-      ctx.fillText("THE BACK", 16, 82);
+      ctx.font = "400 108px 'Yellowtail', cursive";
+      ctx.fillText("Psst.", -60, -86);
+
+      ctx.font = "700 84px 'Shrikhand', cursive";
+      ctx.fillText("CHECK", 6, 4);
+      ctx.fillText("THE BACK", 16, 92);
       ctx.restore();
 
       ctx.restore();

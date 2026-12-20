@@ -104,10 +104,10 @@
   };
 
   const stampPositions = [
-    { x: -370, y: 765, w: 280, h: 204, rot: -0.03 },
-    { x: 0,    y: 780, w: 392, h: 284, rot: 0.025 },
-    { x: 370,  y: 765, w: 280, h: 204, rot: -0.025 },
-    { x: 0,    y: 1110, w: 340, h: 248, rot: -0.02 }
+    { x: -245, y: 745,  w: 390, h: 282, rot: -0.04 },
+    { x: 245,  y: 795,  w: 390, h: 282, rot: 0.035 },
+    { x: -235, y: 1110, w: 390, h: 282, rot: 0.03 },
+    { x: 245,  y: 1150, w: 390, h: 282, rot: -0.035 }
   ];
 
   const stamps = data.projects.map((project, i) => {
@@ -155,13 +155,13 @@
     id: "contact",
     tex: scene.createTexture(contactCanvas),
     x: 0,
-    y: 2340,
+    y: 2370,
     z: 8,
-    w: 660,
-    h: 440,
-    rot: -0.015,
-    curl: 0.1,
-    baseCurl: 0.1
+    w: 800,
+    h: 534,
+    rot: -0.012,
+    curl: 0.08,
+    baseCurl: 0.08
   };
 
   const cards = [heroCard, workTitleCard, ...stamps, colourCard, contactCard, ...gallery];
