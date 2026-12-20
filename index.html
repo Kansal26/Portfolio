@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aditya Kansal — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=Shrikhand&family=Yellowtail&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="track" aria-hidden="true"></div>
+
+  <div id="load" aria-hidden="true">
+    <div class="loader-stage">
+      <div class="stamp-card" id="loader-card">
+        <div class="stamp-face front">
+          <span class="stamp-badge">2026</span>
+          <div class="stamp-art" style="background:#d94f3d">01</div>
+          <span class="stamp-title">Project One</span>
+        </div>
+        <div class="stamp-face back">
+          <span class="stamp-badge">2025</span>
+          <div class="stamp-art" style="background:#2d6a4f">02</div>
+          <span class="stamp-title">Project Two</span>
+        </div>
+      </div>
+      <div class="sh" id="loader-sh"></div>
+    </div>
+  </div>
+
+  <a id="minimal" href="minimal/index.html">Minimal portfolio →</a>
+  <button id="sound" type="button" aria-pressed="false">Sound: Off</button>
+  <div id="more">Scroll to explore · Click stamps &amp; props</div>
+
+  <div id="colour-bar" aria-label="Coloring sheet tools">
+    <button class="swatch active" data-color="#d94f3d" style="background:#d94f3d" aria-label="Crimson"></button>
+    <button class="swatch" data-color="#2d6a4f" style="background:#2d6a4f" aria-label="Forest"></button>
+    <button class="swatch" data-color="#3b5998" style="background:#3b5998" aria-label="Cobalt"></button>
+    <button class="swatch" data-color="#e09f3e" style="background:#e09f3e" aria-label="Ochre"></button>
+    <button class="swatch" data-color="#1a1815" style="background:#1a1815" aria-label="Ink"></button>
+    <button class="cbar-btn" id="colour-clear" type="button">Clear</button>
+    <button class="cbar-btn" id="colour-save" type="button">Save PNG</button>
+  </div>
+
+  <div id="fly" aria-hidden="true"></div>
+  <div id="case" aria-hidden="true">
+    <iframe id="case-frame" title="Project case study"></iframe>
+  </div>
+
+  <main class="copy" id="copy">
+    <h1 id="copy-name">Aditya Kansal</h1>
+    <p class="sub" id="copy-sub">Product Designer &amp; Builder. Open to work.</p>
+    <p id="copy-bio"></p>
+
+    <h2>Selected work</h2>
+    <ul id="copy-work"></ul>
+
+    <h2>Get in touch</h2>
+    <ul id="copy-links"></ul>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const data = window.PortfolioData;
+      if (data) {
+        document.title = `${data.name} — ${data.role}`;
+        document.getElementById("copy-name").textContent = data.name;
+        document.getElementById("copy-sub").textContent = `${data.role}. ${data.subtitle}`;
+        document.getElementById("copy-bio").textContent = data.bio;
+        const workList = document.getElementById("copy-work");
+        data.projects.forEach((p) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = `work/index.html?id=${encodeURIComponent(p.id)}`;
+          a.textContent = `${p.title} — ${p.tag}, ${p.year}`;
+          li.appendChild(a);
+          workList.appendChild(li);
+        });
+        const linkList = document.getElementById("copy-links");
+        data.links.forEach((l) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = l.href;
+          a.textContent = l.text;
+          if (l.href.startsWith("http")) {
+            a.target = "_blank";
+            a.rel = "noreferrer";
+          }
+          li.appendChild(a);
+          linkList.appendChild(li);
+        });
+      }
+
+      // 3D Stamp Coin-Flip Loader
+      const load = document.getElementById("load");
+      const card = document.getElementById("loader-card");
+      const sh = document.getElementById("loader-sh");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const projects = (data && data.projects) || [];
+      let idx = 0;
+      let side = 0;
+      let anim = null;
+      let shAnim = null;
+      let done = false;
+
+      function setFace(el, p, n) {
+        if (!p) return;
+        el.querySelector(".stamp-badge").textContent = p.year;
+        const art = el.querySelector(".stamp-art");
+        art.style.background = p.accent;
+        art.textContent = String(n + 1).padStart(2, "0");
+        el.querySelector(".stamp-title").textContent = p.title;
+      }
+
+      if (projects.length >= 2) {
+        setFace(card.querySelector(".front"), projects[0], 0);
+        setFace(card.querySelector(".back"), projects[1], 1);
+      }
+
+      function exitLoader() {
+        if (reduced) {
+          load.classList.add("out");
+          setTimeout(() => load.remove(), 300);
+          return;
+        }
+        const glide = card.animate(
+          [
+            { transform: `rotateY(${side * 180}deg) translate(0, 0)` },
+            { transform: `rotateY(${side * 180}deg) translate(calc(50vw + 260px), -8vh) rotate(10deg)` }
+          ],
+          { duration: 620, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }
+        );
+        sh.animate([{ opacity: 0.6 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+        load.classList.add("out");
+        glide.onfinish = () => load.remove();
+      }
+
+      function flip() {
+        if (done) {
+          exitLoader();
+          return;
+        }
+        if (reduced) return;
+
+        const fromY = side * 180;
+        const toY = fromY + 180;
+        const dur = 1050;
+
+        anim = card.animate(
+          [
+            { transform: `translateY(0px) rotateY(${fromY}deg) rotateZ(-4deg)` },
+            { transform: `translateY(-150px) rotateY(${fromY + 90}deg) rotateZ(6deg)`, offset: 0.5 },
+            { transform: `translateY(0px) rotateY(${toY}deg) rotateZ(-4deg)` }
+          ],
+          { duration: dur, easing: "cubic-bezier(0.42, 0, 0.22, 1)", fill: "forwards" }
+        );
+
+        shAnim = sh.animate(
+          [
+            { transform: "scale(1)", opacity: 0.55 },
+            { transform: "scale(0.55)", opacity: 0.18, offset: 0.5 },
+            { transform: "scale(1)", opacity: 0.55 }
+          ],
+          { duration: dur, easing: "cubic-bezier(0.42, 0, 0.22, 1)", fill: "forwards" }
+        );
+
+        setTimeout(() => {
+          idx = (idx + 1) % Math.max(1, projects.length);
+          const nextIdx = (idx + 1) % Math.max(1, projects.length);
+          const hiddenFace = side % 2 === 0 ? card.querySelector(".front") : card.querySelector(".back");
+          setFace(hiddenFace, projects[nextIdx], nextIdx);
+        }, dur / 2 + 40);
+
+        anim.onfinish = () => {
+          side += 1;
+          if (done) {
+            exitLoader();
+          } else {
+            setTimeout(flip, 280);
+          }
+        };
+      }
+
+      if (!reduced) {
+        setTimeout(flip, 180);
+      }
+
+      const obs = new MutationObserver(() => {
+        if (document.body.classList.contains("on")) {
+          done = true;
+          obs.disconnect();
+          if (anim && anim.playState === "running") {
+            anim.playbackRate = 2.2;
+            if (shAnim) shAnim.playbackRate = 2.2;
+          } else {
+            exitLoader();
+          }
+        }
+      });
+      obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    })();
+  </script>
+
+  <script src="js/paint.js"></script>
+  <script src="js/print.js"></script>
+  <script src="js/colour.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/nature.js"></script>
+  <script src="js/butterflies.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/case.js"></script>
+  <script src="js/picnic.js"></script>
+</body>
+</html>
