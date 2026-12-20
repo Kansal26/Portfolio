@@ -99,12 +99,16 @@
         accent: "#c47d24",
         bg: "#f8f2e4",
         repo: "https://github.com/Kansal26/Table_Mind",
-        summary: "Real-time QR ordering and dining management platform.",
-        overview: "TableMind is a full-stack, real-time QR ordering and dining management platform built with TanStack Start, React 19, Supabase (PostgreSQL), and Tailwind CSS—designed for fast table-side ordering and live kitchen coordination.",
-        highlights: [
-          "Built with TanStack Start, React 19, TypeScript (strict), and Tailwind CSS",
-          "Real-time order state and dining management backed by Supabase PostgreSQL",
-          "Automated CI pipeline with 74 passing tests"
+        stack: ["TanStack Start", "React 19", "TypeScript", "Supabase PostgreSQL", "Razorpay", "PostHog"],
+        summary: "Real-time QR ordering, shared table cart, and restaurant analytics platform.",
+        problem: "Traditional dine-in ordering causes 10–15 minute wait times just to flag down a waiter, frequent miscommunication during peak rushes, checkout friction, and zero live visibility into kitchen load or table-level demand.",
+        overview: "TableMind turns any smartphone into a synchronized table portal. Diners scan a high-entropy Base64URL QR token (no login required), browse a dietary/allergen-aware menu, order via tap or voice on a real-time shared cart, and pay directly via Razorpay while staff manage live kitchen tickets and service calls.",
+        milestones: [
+          "Synchronized multi-diner shared cart over Supabase Realtime with atomic PostgreSQL updates to resolve concurrent edits",
+          "Integrated Razorpay server-side order creation with HMAC-SHA256 signature verification and atomic payment finalization",
+          "Built a deterministic SHA-256 50/50 Cart Pairing A/B experiment with SQL funnel/cohort queries and Python SRM/Mann-Whitney statistical readout",
+          "Shipped typed PostHog + PostgreSQL product event telemetry, dynamic overnight coupon engine, loyalty wallet, and 6-digit OTP owner security",
+          "Achieved 74 passing automated tests in GitHub Actions CI under strict TypeScript"
         ]
       },
       {
@@ -115,12 +119,15 @@
         accent: "#2c5838",
         bg: "#f2f4ea",
         repo: "https://github.com/Kansal26/Vartalaap_Banking",
-        summary: "Digital portal & BI system for social security bank schemes.",
-        overview: "A Spring Boot web application and business intelligence portal for digitizing, processing, and auditing central government social security scheme applications (APY, PMJJBY, PMSBY, KVP, and PMMY) across bank branches.",
-        highlights: [
-          "Built with Java 17/21 and Spring Boot 3.2.3 for branch-level scheme workflows",
-          "Digitizes and audits APY, PMJJBY, PMSBY, KVP, and PMMY applications",
-          "Includes business intelligence tracking and automated build/test checks"
+        stack: ["Java 17/21", "Spring Boot 3.2.3", "REST API", "Business Intelligence", "Audit Workflows"],
+        summary: "Digital portal & BI system for central government social security bank schemes.",
+        problem: "Bank branches processing central government social security schemes face heavy manual paperwork, fragmented tracking across schemes, and slow audit reconciliation.",
+        overview: "Vartalaap Banking Portal is a Spring Boot web application and business intelligence system built to digitize, process, and audit five major central government social security schemes—APY, PMJJBY, PMSBY, KVP, and PMMY—across bank branches.",
+        milestones: [
+          "Unified 5 distinct government social security schemes (APY, PMJJBY, PMSBY, KVP, PMMY) into a single structured digital workflow",
+          "Architected clean Spring Boot 3.2.3 backend services on Java 17/21 for application intake, verification, and branch-level auditing",
+          "Added business intelligence reporting views to give branch managers real-time visibility into scheme enrollments and processing status",
+          "Established automated build and test verification to ensure reliable transaction and audit integrity"
         ]
       },
       {
@@ -131,12 +138,15 @@
         accent: "#8b3363",
         bg: "#f8eff3",
         repo: "https://github.com/Kansal26/Parakh",
-        summary: "Conversational BI & governed data cleaning platform.",
-        overview: "Parakh combines conversational business intelligence with governed data cleaning in Python, leveraging DuckDB in-process OLAP, Model Context Protocol (FastMCP), and an interactive Streamlit interface.",
-        highlights: [
-          "In-process analytical queries powered by DuckDB OLAP",
-          "Model Context Protocol (FastMCP v1.3) integration for structured AI workflows",
-          "Interactive Streamlit UI with governed data cleaning and Ruff code quality"
+        stack: ["Python 3.11", "DuckDB OLAP", "FastMCP v1.3", "Streamlit 1.40+", "Ruff"],
+        summary: "Conversational business intelligence & governed data cleaning platform.",
+        problem: "Raw operational datasets are messy and hard for non-technical teams to query safely, while ad-hoc AI data tools often hallucinate or mutate data without governance.",
+        overview: "Parakh brings together conversational business intelligence and governed data cleaning in Python—combining blazing-fast DuckDB in-process OLAP queries with Model Context Protocol (FastMCP) tooling and an interactive Streamlit interface.",
+        milestones: [
+          "Integrated DuckDB in-process OLAP for fast analytical SQL queries directly over local datasets without external warehouse overhead",
+          "Built structured AI tool execution via Model Context Protocol (FastMCP v1.3) for repeatable, governed data operations",
+          "Designed an interactive Streamlit 1.40+ workspace for conversational exploration, data profiling, and auditable cleaning steps",
+          "Enforced strict Python 3.11 code quality and formatting standards with Ruff"
         ]
       },
       {
@@ -147,12 +157,15 @@
         accent: "#2c557a",
         bg: "#eef3f8",
         repo: "https://github.com/Kansal26/Nifty-Risk-Lab",
-        summary: "NIFTY 50 & India VIX market risk analytics lab.",
-        overview: "A disciplined, reproducible finance analytics and market risk laboratory in Python focusing on the NIFTY 50 index and India VIX—built for rigorous equity risk measurement, volatility dynamics, and market regime analysis without look-ahead bias.",
-        highlights: [
-          "Reproducible equity risk measurement and volatility dynamics on NIFTY 50",
-          "India VIX analysis and market regime detection without synthetic data",
-          "Strict anti-look-ahead-bias methodology in Python"
+        stack: ["Python", "Quantitative Finance", "Black-Scholes", "VaR Backtesting", "Power BI DAX"],
+        summary: "Reproducible NIFTY 50 & India VIX market risk and volatility laboratory.",
+        problem: "Many retail market risk analyses suffer from look-ahead bias, synthetic assumptions, or disconnected scripts that can't be audited or reproduced.",
+        overview: "Nifty Risk Lab is a disciplined, reproducible finance analytics and market risk laboratory in Python focused on the NIFTY 50 index and India VIX—delivering empirical tail-risk measurement, volatility dynamics, option Greeks, and Union Budget event studies.",
+        milestones: [
+          "Implemented 95% and 99% Value-at-Risk (VaR) models validated with Kupiec Proportion of Failures (POF) backtesting",
+          "Quantified Volatility Risk Premium (VRP) comparing India VIX against trailing and forward realized volatility",
+          "Built an ATM NIFTY option pricing & Black-Scholes Greeks surface notebook plus Union Budget Cumulative Abnormal Return (CAR) event study",
+          "Produced a complete data quality audit (missing/stale/5-sigma moves), rolling 60-day global correlations, and a Power BI DAX executive KPI model"
         ]
       },
       {
@@ -163,12 +176,15 @@
         accent: "#a63a2a",
         bg: "#f9f0ec",
         repo: "https://github.com/Sanskriti0805/Faculty_appraisal_system",
-        summary: "End-to-end annual faculty performance appraisal system.",
-        overview: "A full-stack web application built for LNMIIT to manage end-to-end annual faculty performance appraisals, replacing manual paperwork with structured submission, review, and evaluation workflows.",
-        highlights: [
-          "End-to-end digital workflow for annual faculty appraisal submissions and reviews",
-          "Built for LNMIIT institutional evaluation criteria and role-based access",
-          "Full-stack JavaScript architecture with clean modular system design"
+        stack: ["React 18", "Vite 5", "Node.js", "Express 5", "MySQL", "JWT", "Nodemailer"],
+        summary: "End-to-end annual faculty performance appraisal platform for LNMIIT Jaipur.",
+        problem: "Annual faculty appraisals at LNMIIT were previously managed through manual paper forms and spreadsheets, making scoring, multi-stage reviews, and record archival slow and error-prone.",
+        overview: "A purpose-built full-stack web application for LNMIIT Jaipur that digitizes the entire annual faculty appraisal lifecycle across four distinct roles—Faculty, HOD, Dofa Reviewer, and Dofa Office—with automated scoring and print-ready PDF generation.",
+        milestones: [
+          "Built role-based dashboards and JWT/Bcrypt access control for Faculty, HOD, Dofa Reviewer, and Dofa Office workflows",
+          "Engineered a no-code Dynamic Form Builder so administrators can add or modify appraisal sections without writing code",
+          "Automated rubric-based scoring that calculates and assigns marks immediately upon submission, paired with auto-save persistence",
+          "Added LNMIIT-branded A4 PDF export for every submission and automated Nodemailer email notifications across the lifecycle"
         ]
       }
     ]
