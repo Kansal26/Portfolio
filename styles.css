@@ -46,7 +46,7 @@ body.on #scene {
 #track {
   position: relative;
   width: 1px;
-  height: 560vh;
+  height: 460vh;
   pointer-events: none;
 }
 
@@ -197,21 +197,27 @@ body.on #scene {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 15;
-  padding: 6px 14px;
+  z-index: 20;
+  border: 0;
+  cursor: pointer;
+  padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(236, 230, 214, 0.88);
+  background: rgba(236, 230, 214, 0.94);
   color: var(--ink);
   font-family: "Geist Mono", monospace;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  transition: opacity 0.35s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.35s ease, transform 0.2s ease;
+}
+
+#more:hover {
+  transform: translateX(-50%) translateY(-1px);
 }
 
 #more.hide {
   opacity: 0;
+  pointer-events: none;
 }
 
 /* Coloring Sheet Toolbar */
