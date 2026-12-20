@@ -459,29 +459,61 @@
     return c;
   }
 
-  function stripWhiteToSticker(img, maxW, maxH, borderPx = 5) {
+  function stripWhiteToSticker(img, maxW, maxH, borderPx = 8) {
     const scale = Math.min(maxW / img.width, maxH / img.height);
     const dw = Math.max(1, Math.round(img.width * scale));
     const dh = Math.max(1, Math.round(img.height * scale));
-    const pad = borderPx + 6;
+    const pad = borderPx + 10;
     const cw = dw + pad * 2;
     const ch = dh + pad * 2;
 
-    // 1. Draw logo & strip near-white pixels
+    // 1. Draw logo & border-flood-fill ONLY the outer white background (preserves interior whites!)
     const cut = makeCanvas(dw, dh);
     const cCtx = cut.getContext("2d");
+    cCtx.imageSmoothingEnabled = true;
+    cCtx.imageSmoothingQuality = "high";
     cCtx.drawImage(img, 0, 0, dw, dh);
-    const data = cCtx.getImageData(0, 0, dw, dh);
-    const d = data.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i], g = d[i + 1], b = d[i + 2];
-      if (r > 235 && g > 235 && b > 235) {
-        d[i + 3] = 0;
+
+    const imgData = cCtx.getImageData(0, 0, dw, dh);
+    const d = imgData.data;
+    const visited = new Uint8Array(dw * dh);
+    const queue = new Int32Array(dw * dh);
+    let head = 0, tail = 0;
+
+    function push(idx) {
+      if (!visited[idx]) {
+        visited[idx] = 1;
+        queue[tail++] = idx;
       }
     }
-    cCtx.putImageData(data, 0, 0);
 
-    // 2. Build solid white silhouette for thin die-cut sticker border
+    for (let x = 0; x < dw; x++) {
+      push(x);
+      push((dh - 1) * dw + x);
+    }
+    for (let y = 0; y < dh; y++) {
+      push(y * dw);
+      push(y * dw + (dw - 1));
+    }
+
+    while (head < tail) {
+      const idx = queue[head++];
+      const p = idx * 4;
+      const a = d[p + 3];
+      const r = d[p], g = d[p + 1], b = d[p + 2];
+      if (a < 20 || (r > 236 && g > 236 && b > 236)) {
+        d[p + 3] = 0;
+        const x = idx % dw;
+        const y = (idx - x) / dw;
+        if (x > 0) push(idx - 1);
+        if (x < dw - 1) push(idx + 1);
+        if (y > 0) push(idx - dw);
+        if (y < dh - 1) push(idx + dw);
+      }
+    }
+    cCtx.putImageData(imgData, 0, 0);
+
+    // 2. Build solid white vinyl silhouette
     const sil = makeCanvas(dw, dh);
     const sCtx = sil.getContext("2d");
     sCtx.drawImage(cut, 0, 0);
@@ -489,17 +521,26 @@
     sCtx.fillStyle = "#ffffff";
     sCtx.fillRect(0, 0, dw, dh);
 
-    // 3. Composite thin white border around the cutout logo
+    // 3. Smooth continuous die-cut white vinyl backing (multi-ring dilation so gaps fuse cleanly)
+    const backing = makeCanvas(cw, ch);
+    const bCtx = backing.getContext("2d");
+    const rings = [borderPx, borderPx * 0.6, borderPx * 0.3];
+    for (const rad of rings) {
+      const steps = 28;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        bCtx.drawImage(sil, pad + Math.cos(a) * rad, pad + Math.sin(a) * rad);
+      }
+    }
+    bCtx.drawImage(sil, pad, pad);
+
+    // 4. Composite vinyl sticker with crisp drop shadow + original logo on top
     const out = makeCanvas(cw, ch);
     const oCtx = out.getContext("2d");
-    oCtx.shadowColor = "rgba(0, 0, 0, 0.18)";
-    oCtx.shadowBlur = 8;
-    oCtx.shadowOffsetY = 3;
-    const steps = 16;
-    for (let i = 0; i < steps; i++) {
-      const a = (i / steps) * Math.PI * 2;
-      oCtx.drawImage(sil, pad + Math.cos(a) * borderPx, pad + Math.sin(a) * borderPx);
-    }
+    oCtx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    oCtx.shadowBlur = 10;
+    oCtx.shadowOffsetY = 4;
+    oCtx.drawImage(backing, 0, 0);
     oCtx.shadowColor = "transparent";
     oCtx.drawImage(cut, pad, pad);
     return out;
@@ -691,17 +732,17 @@
 
     render();
 
-    const loadLogo = (key, src, maxW, maxH) => {
+    const loadLogo = (key, src, maxW, maxH, borderPx) => {
       const img = new Image();
       img.onload = () => {
-        loadedLogos[key] = stripWhiteToSticker(img, maxW, maxH, 4.5);
+        loadedLogos[key] = stripWhiteToSticker(img, maxW, maxH, borderPx);
         render();
         if (onLoad) onLoad(c);
       };
       img.src = src;
     };
-    loadLogo("lnmiit", "assets/logos/lnmiit.png", 260, 108);
-    loadLogo("cbi", "assets/logos/cbi.jpg", 118, 118);
+    loadLogo("lnmiit", "assets/logos/lnmiit.png", 265, 112, 9);
+    loadLogo("cbi", "assets/logos/cbi.jpg", 112, 112, 8);
 
     return c;
   }
