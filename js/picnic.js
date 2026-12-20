@@ -10,6 +10,7 @@
 
   // Build procedural cards
   const heroCanvas = window.Print.heroCard(data);
+  const heroCtx = heroCanvas.getContext("2d");
   const heroCard = {
     id: "hero",
     tex: scene.createTexture(heroCanvas),
@@ -23,6 +24,8 @@
     baseRot: -0.025,
     curl: 0.14,
     baseCurl: 0.14,
+    tiltX: 0,
+    tiltY: 0,
     delay: 0.45
   };
 
@@ -41,19 +44,20 @@
       project,
       canvas: c,
       tex: scene.createTexture(c),
-      x: pos.x,
-      y: pos.y,
-      z: 110 + i * 24,
-      targetZ: 8,
+      x: 0,
+      y: 780,
+      baseX: pos.x,
+      baseY: pos.y,
+      z: 8,
+      hoverZ: 8,
       w: 310,
       h: 380,
-      rot: pos.rot + (i % 2 === 0 ? -0.1 : 0.1),
+      rot: -0.18 + i * 0.08,
       baseRot: pos.rot,
       curl: 0.16,
       baseCurl: 0.16,
       tiltX: 0,
       tiltY: 0,
-      delay: 0.55 + i * 0.09,
       hidden: false
     };
   });
@@ -105,17 +109,27 @@
 
   // Pointer & Scroll state
   const pointer = { x: 0, y: 0, wx: 0, wy: 0, speed: 0, down: false, drawing: false };
-  let scrollY = 0;
+  let scrollT = 0;
+  let smoothT = 0;
+  let scrollY = -30;
   let camY = -30;
   let lastTime = performance.now();
 
   const moreEl = document.getElementById("more");
 
+  function clamp01(v) {
+    return Math.min(1, Math.max(0, v));
+  }
+
+  function easeOutCubic(v) {
+    return 1 - Math.pow(1 - clamp01(v), 3);
+  }
+
   function updateScroll() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const t = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    scrollY = -30 + t * 2380;
-    if (moreEl) moreEl.classList.toggle("hide", t > 0.06);
+    scrollT = clamp01(window.scrollY / maxScroll);
+    scrollY = -30 + scrollT * 2380;
+    if (moreEl) moreEl.classList.toggle("hide", scrollT > 0.06);
     if (colourBar) colourBar.classList.toggle("show", Math.abs(scrollY - colourCard.y) < 380);
   }
 
@@ -192,11 +206,11 @@
       const h = scene.hitCard(s, w.x, w.y);
       if (h) {
         hovering = true;
-        s.targetZ = 24;
+        s.hoverZ = 24;
         s.tiltY = (h.u - 0.5) * 0.18;
         s.tiltX = (h.v - 0.5) * 0.18;
       } else {
-        s.targetZ = 8;
+        s.hoverZ = 8;
         s.tiltX *= 0.85;
         s.tiltY *= 0.85;
       }
@@ -216,6 +230,7 @@
   });
 
   const startTime = performance.now();
+  let lastReelUpdate = 0;
 
   function frame(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -224,30 +239,66 @@
     const time = now * 0.001;
     const gust = 0.5 + 0.5 * Math.sin(time * 0.42) * Math.cos(time * 0.19);
 
-    // Smooth camera follow + responsive zoom
-    camY += (scrollY - camY) * Math.min(1, dt * 8);
+    // Smooth scroll progress
+    smoothT += (scrollT - smoothT) * Math.min(1, dt * 8);
+    camY = -30 + smoothT * 2380;
+
+    // Dynamic camera zoom across acts (zoomed in on hero & coloring sheet, wide on projects)
+    const baseZoom = Math.min(1, Math.max(0.58, window.innerWidth / 1180));
+    const heroFocus = 1 - easeOutCubic(smoothT / 0.22);
+    const colourFocus = 1 - clamp01(Math.abs(smoothT - 0.73) / 0.18);
+    scene.state.zoom = baseZoom * (1 + heroFocus * 0.09 + colourFocus * 0.06);
     scene.state.camX = Math.sin(time * 0.25) * 6;
     scene.state.camY = camY;
-    scene.state.zoom = Math.min(1, Math.max(0.58, window.innerWidth / 1180));
 
     // Decay cloth drag
     scene.state.dragVec[0] *= Math.pow(0.08, dt);
     scene.state.dragVec[1] *= Math.pow(0.08, dt);
     pointer.speed *= Math.pow(0.05, dt);
 
-    // Staggered drop-in settle for hero card
-    if (elapsed > heroCard.delay) {
-      heroCard.z += (heroCard.baseZ - heroCard.z) * Math.min(1, dt * 7);
-      heroCard.rot += (heroCard.baseRot - heroCard.rot) * Math.min(1, dt * 7);
+    // Live animated showreel inside hero postcard (throttled to ~24fps when visible)
+    if (smoothT < 0.34 && now - lastReelUpdate > 42) {
+      lastReelUpdate = now;
+      window.Print.drawHeroReel(heroCtx, time, data);
+      scene.updateTexture(heroCard.tex, heroCanvas);
     }
 
-    // Staggered drop-in + hover lift for stamps
-    for (const s of stamps) {
-      if (elapsed > s.delay) {
-        s.z += (s.targetZ - s.z) * Math.min(1, dt * 9);
-        s.rot += (s.baseRot - s.rot) * Math.min(1, dt * 8);
-      }
+    // Act 1: Hero postcard drop-in, then lift & sweep away on scroll into projects
+    const heroExit = easeOutCubic(smoothT / 0.24);
+    const heroTargetZ = (elapsed > heroCard.delay ? heroCard.baseZ : 90) + heroExit * 95;
+    const heroTargetY = -30 - heroExit * 130;
+    const heroTargetX = -heroExit * 90;
+    const heroTargetRot = (elapsed > heroCard.delay ? heroCard.baseRot : -0.09) - heroExit * 0.12;
+    heroCard.x += (heroTargetX - heroCard.x) * Math.min(1, dt * 9);
+    heroCard.y += (heroTargetY - heroCard.y) * Math.min(1, dt * 9);
+    heroCard.z += (heroTargetZ - heroCard.z) * Math.min(1, dt * 8);
+    heroCard.rot += (heroTargetRot - heroCard.rot) * Math.min(1, dt * 8);
+    heroCard.tiltX = heroExit * 0.22;
+
+    // Act 2: Deal/fan out project stamps from a stacked deck as user scrolls into projects
+    for (let i = 0; i < stamps.length; i++) {
+      const s = stamps[i];
+      const dealStart = 0.08 + i * 0.055;
+      const deal = easeOutCubic((smoothT - dealStart) / 0.22);
+      const deckX = 0;
+      const deckY = 760 + i * 10;
+      const tx = deckX + (s.baseX - deckX) * deal;
+      const ty = deckY + (s.baseY - deckY) * deal;
+      const tz = s.hoverZ + Math.sin(deal * Math.PI) * 54 + (1 - deal) * (12 + i * 6);
+      const trot = (-0.16 + i * 0.07) * (1 - deal) + s.baseRot * deal;
+
+      s.x += (tx - s.x) * Math.min(1, dt * 10);
+      s.y += (ty - s.y) * Math.min(1, dt * 10);
+      s.z += (tz - s.z) * Math.min(1, dt * 10);
+      s.rot += (trot - s.rot) * Math.min(1, dt * 10);
     }
+
+    // Act 4: Contact card glides in smoothly near bottom
+    const contactIn = easeOutCubic((smoothT - 0.76) / 0.2);
+    const contactTargetX = (1 - contactIn) * 160;
+    const contactTargetRot = -0.02 + (1 - contactIn) * 0.14;
+    contactCard.x += (contactTargetX - contactCard.x) * Math.min(1, dt * 8);
+    contactCard.rot += (contactTargetRot - contactCard.rot) * Math.min(1, dt * 8);
 
     // Gentle wind-driven page curl flutter across all paper cards
     for (let i = 0; i < cards.length; i++) {
