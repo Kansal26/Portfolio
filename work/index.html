@@ -6,127 +6,451 @@
   <title>Case Study</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --paper: #f7f4ec;
+      --card: #efeae0;
+      --ink: #161513;
+      --muted: #615c54;
+      --line: rgba(22, 21, 19, 0.12);
+      --blue: #2349b8;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 40px 20px 80px;
-      background: transparent;
-      color: #1a1815;
-      font-family: "Geist", -apple-system, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(rgba(90, 76, 56, 0.045) 1px, transparent 0);
+      background-size: 16px 16px;
     }
-    .letter {
-      max-width: 720px;
+
+    .wrap {
+      max-width: 960px;
       margin: 0 auto;
-      background: #f5efe2;
-      border-radius: 6px;
-      padding: 48px 44px 56px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-      position: relative;
+      padding: 36px 32px 96px;
     }
-    .top {
+
+    /* Top bar */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 28px;
-      font-family: "Geist Mono", monospace;
-      font-size: 12px;
-      color: #5a534a;
+      margin-bottom: 44px;
     }
-    .close {
-      border: 0;
-      background: #1a1815;
-      color: #f5efe2;
-      padding: 8px 14px;
+
+    .back-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--ink);
+      padding: 8px 16px;
       border-radius: 999px;
       font-family: "Geist Mono", monospace;
       font-size: 12px;
       cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
     }
-    h1 {
-      font-family: "Fraunces", serif;
-      font-size: 40px;
-      margin: 0 0 12px;
+
+    .back-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* Hero 2-column with stamp + postmark */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+      margin-bottom: 52px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 28px;
+      max-width: 480px;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .cta:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .stamp-slot {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 210px;
+    }
+
+    .stamp-visual {
+      width: 240px;
+      height: 174px;
+      padding: 8px;
+      background: #f5f0e2;
+      border: 3px dashed rgba(22, 21, 19, 0.22);
+      box-shadow: 0 14px 32px rgba(22, 21, 19, 0.16);
+      transform: rotate(3.5deg);
+      position: relative;
+      z-index: 2;
+    }
+
+    .stamp-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.08) saturate(0.85);
+    }
+
+    .postmark {
+      position: absolute;
+      right: 175px;
+      bottom: 8px;
+      width: 150px;
+      height: 104px;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    /* 4-column Metadata Strip */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 20px 0 44px;
+    }
+
+    .meta-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .meta-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Dark Showcase Frame */
+    .showcase {
+      background: #0d0d10;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 76px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+
+    .showcase-img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      display: block;
+      opacity: 0.88;
+    }
+
+    .showcase-caption {
+      padding: 26px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      color: #f4f2ec;
+    }
+
+    .showcase-caption strong {
+      font-size: 20px;
       letter-spacing: -0.02em;
     }
-    .summary {
-      font-size: 18px;
-      color: #5a534a;
-      margin: 0 0 28px;
-      line-height: 1.5;
-    }
-    .banner {
-      height: 180px;
-      border-radius: 6px;
-      margin-bottom: 32px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-family: "Fraunces", serif;
-      font-size: 28px;
-    }
-    h2 {
+
+    .showcase-caption span {
       font-family: "Geist Mono", monospace;
       font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #5a534a;
-      margin: 28px 0 10px;
+      color: rgba(244, 242, 236, 0.65);
     }
-    p, li {
+
+    /* Editorial Sections */
+    .section {
+      margin-bottom: 76px;
+    }
+
+    .section h2 {
+      font-size: clamp(28px, 3.6vw, 38px);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0 0 18px;
+      max-width: 620px;
+    }
+
+    .prose {
+      font-size: 17px;
       line-height: 1.7;
-      font-size: 16px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 0 18px;
     }
-    .stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 24px;
+
+    /* 3-Column Spec / Milestones Table */
+    .spec-table {
+      margin-top: 36px;
+      border-top: 1.5px solid var(--ink);
     }
-    .pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(26, 24, 21, 0.08);
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.8fr;
+      gap: 32px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .spec-num {
       font-family: "Geist Mono", monospace;
       font-size: 12px;
-      color: #2b2723;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .milestones {
-      list-style: none;
-      padding: 0;
+
+    .spec-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .spec-desc {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--muted);
       margin: 0;
-      display: grid;
-      gap: 10px;
     }
-    .milestones li {
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.65);
-      border-left: 3px solid #1a1815;
+
+    /* 2x2 Numbered Cream Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .num-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 28px 30px;
+    }
+
+    .num-badge {
+      font-family: "Fraunces", serif;
+      font-style: italic;
+      font-size: 24px;
+      color: var(--blue);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .num-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .num-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* Bottom Next-Project Stamp Carousel */
+    .next-section {
+      border-top: 1px solid var(--line);
+      padding-top: 64px;
+      text-align: center;
+    }
+
+    .stamp-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 32px;
+      overflow: hidden;
+      padding: 16px 0;
+    }
+
+    .mini-stamp {
+      width: 148px;
+      height: 108px;
+      padding: 6px;
+      background: #f5f0e2;
+      border: 2px dashed rgba(22, 21, 19, 0.22);
+      box-shadow: 0 8px 22px rgba(22, 21, 19, 0.12);
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .mini-stamp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-stamp.side {
+      opacity: 0.45;
+      transform: scale(0.88) rotate(-3deg);
+    }
+
+    .mini-stamp.center {
+      width: 210px;
+      height: 152px;
+      opacity: 1;
+      transform: scale(1) rotate(1deg);
+    }
+
+    .mini-stamp:hover {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+
+    .next-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .next-link:hover {
+      opacity: 0.72;
+    }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      .stamp-slot { justify-content: flex-start; }
+      .meta-grid { grid-template-columns: repeat(2, 1fr); }
+      .spec-row { grid-template-columns: 1fr; gap: 10px; }
+      .cards-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <article class="letter">
-    <div class="top">
-      <span id="meta">CASE STUDY</span>
-      <button class="close" id="close-btn" type="button">← Back to mat</button>
+  <div class="wrap">
+    <div class="topbar">
+      <button class="back-btn" id="close-btn" type="button">← Back to mat</button>
+      <span style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--muted)" id="top-tag">CASE STUDY</span>
     </div>
-    <h1 id="title">Project</h1>
-    <p class="summary" id="summary"></p>
-    <div class="stack" id="stack"></div>
-    <div class="banner" id="banner">Visual Placeholder</div>
-    <h2>Why It Exists</h2>
-    <p id="problem"></p>
-    <h2>Overview</h2>
-    <p id="overview"></p>
-    <h2>Major Milestones &amp; Improvements</h2>
-    <ul class="milestones" id="highlights"></ul>
-    <p id="repo-wrap" style="margin-top:32px;display:none">
-      <a id="repo-link" class="close" style="text-decoration:none;display:inline-block" target="_blank" rel="noreferrer">View on GitHub →</a>
-    </p>
-  </article>
+
+    <header class="hero">
+      <div>
+        <h1 id="title">Project</h1>
+        <p class="hero-sub" id="summary"></p>
+        <a class="cta" id="repo-link" href="#" target="_blank" rel="noreferrer">View on GitHub ↗</a>
+      </div>
+      <div class="stamp-slot">
+        <svg class="postmark" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="122" cy="58" r="42" stroke="#2349b8" stroke-width="2.2"/>
+          <circle cx="122" cy="58" r="28" stroke="#2349b8" stroke-width="1.2"/>
+          <text x="122" y="54" text-anchor="middle" fill="#2349b8" font-family="Geist Mono, monospace" font-size="9" font-weight="600">SELECTED</text>
+          <text x="122" y="68" text-anchor="middle" fill="#2349b8" font-family="Geist Mono, monospace" font-size="9">2026</text>
+          <path d="M6 42 Q24 34 42 42 T78 42" stroke="#2349b8" stroke-width="2" fill="none"/>
+          <path d="M6 56 Q24 48 42 56 T78 56" stroke="#2349b8" stroke-width="2" fill="none"/>
+          <path d="M6 70 Q24 62 42 70 T78 70" stroke="#2349b8" stroke-width="2" fill="none"/>
+        </svg>
+        <div class="stamp-visual">
+          <img id="hero-stamp-img" alt="Project stamp">
+        </div>
+      </div>
+    </header>
+
+    <section class="meta-grid">
+      <div>
+        <div class="meta-label">Role</div>
+        <div class="meta-val">Design &amp; Engineering</div>
+      </div>
+      <div>
+        <div class="meta-label">Year</div>
+        <div class="meta-val" id="meta-year">2026</div>
+      </div>
+      <div>
+        <div class="meta-label">Category</div>
+        <div class="meta-val" id="meta-tag">Full-Stack</div>
+      </div>
+      <div>
+        <div class="meta-label">Status</div>
+        <div class="meta-val">Shipped · Open Source</div>
+      </div>
+    </section>
+
+    <div class="showcase">
+      <img class="showcase-img" id="showcase-img" alt="Project visual">
+      <div class="showcase-caption">
+        <strong id="showcase-title">Project</strong>
+        <span id="showcase-stack"></span>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2>Why it exists</h2>
+      <p class="prose" id="problem"></p>
+      <p class="prose" id="overview"></p>
+    </section>
+
+    <section class="section">
+      <h2>Major milestones &amp; improvements</h2>
+      <p class="prose">Key engineering decisions, architecture upgrades, and measurable outcomes achieved while building this project.</p>
+      <div class="spec-table" id="milestones"></div>
+    </section>
+
+    <section class="section">
+      <h2>Under the hood</h2>
+      <p class="prose">Core technologies and building blocks powering the experience.</p>
+      <div class="cards-grid" id="stack-cards"></div>
+    </section>
+
+    <footer class="next-section">
+      <div class="stamp-row" id="stamp-row"></div>
+      <a class="next-link" id="next-link" href="#">Next Project →</a>
+    </footer>
+  </div>
 
   <script src="../data.js"></script>
   <script>
@@ -134,44 +458,86 @@
       const params = new URLSearchParams(location.search);
       const id = params.get("id");
       const projects = (window.PortfolioData && window.PortfolioData.projects) || [];
-      const project = projects.find((p) => p.id === id) || projects[0];
+      const idx = Math.max(0, projects.findIndex((p) => p.id === id));
+      const project = projects[idx] || projects[0];
 
       if (project) {
         document.title = `${project.title} — Case Study`;
-        document.getElementById("meta").textContent = `${project.tag.toUpperCase()} · ${project.year}`;
+        document.getElementById("top-tag").textContent = `${project.tag.toUpperCase()} · ${project.year}`;
         document.getElementById("title").textContent = project.title;
         document.getElementById("summary").textContent = project.summary;
-        const banner = document.getElementById("banner");
-        if (project.art) {
-          banner.style.background = `url(../${project.art}) center/cover no-repeat`;
-          banner.style.height = "260px";
-          banner.textContent = "";
-        } else {
-          banner.style.background = project.accent;
-          banner.textContent = project.title;
-        }
+        document.getElementById("meta-year").textContent = project.year;
+        document.getElementById("meta-tag").textContent = project.tag;
         document.getElementById("problem").textContent = project.problem || "";
-        document.getElementById("overview").textContent = project.overview;
+        document.getElementById("overview").textContent = project.overview || "";
+        document.getElementById("showcase-title").textContent = project.title;
+        document.getElementById("showcase-stack").textContent = (project.stack || []).slice(0, 4).join(" · ");
 
-        const stackEl = document.getElementById("stack");
-        (project.stack || []).forEach((tech) => {
-          const span = document.createElement("span");
-          span.className = "pill";
-          span.textContent = tech;
-          stackEl.appendChild(span);
-        });
+        const artSrc = project.art ? `../${project.art}` : "";
+        document.getElementById("hero-stamp-img").src = artSrc;
+        document.getElementById("showcase-img").src = artSrc;
 
-        const ul = document.getElementById("highlights");
-        (project.milestones || project.highlights || []).forEach((h) => {
-          const li = document.createElement("li");
-          li.style.borderLeftColor = project.accent;
-          li.textContent = h;
-          ul.appendChild(li);
-        });
+        const repoBtn = document.getElementById("repo-link");
         if (project.repo) {
-          document.getElementById("repo-wrap").style.display = "block";
-          document.getElementById("repo-link").href = project.repo;
+          repoBtn.href = project.repo;
+        } else {
+          repoBtn.style.display = "none";
         }
+
+        // Render milestones table
+        const mWrap = document.getElementById("milestones");
+        (project.milestones || []).forEach((m, i) => {
+          const row = document.createElement("div");
+          row.className = "spec-row";
+          row.innerHTML = `
+            <div>
+              <div class="spec-num">0${i + 1} · Milestone</div>
+              <div class="spec-title">Key Improvement</div>
+            </div>
+            <p class="spec-desc"></p>
+          `;
+          row.querySelector(".spec-desc").textContent = m;
+          mWrap.appendChild(row);
+        });
+
+        // Render 2x2 numbered stack cards
+        const sWrap = document.getElementById("stack-cards");
+        (project.stack || []).slice(0, 4).forEach((tech, i) => {
+          const card = document.createElement("div");
+          card.className = "num-card";
+          card.innerHTML = `
+            <span class="num-badge">${i + 1}</span>
+            <h3></h3>
+            <p>Core part of the ${project.title} architecture, chosen for reliability and fast iteration.</p>
+          `;
+          card.querySelector("h3").textContent = tech;
+          sWrap.appendChild(card);
+        });
+
+        // Render bottom next-project stamp carousel
+        const nextIdx = (idx + 1) % projects.length;
+        const prevIdx = (idx - 1 + projects.length) % projects.length;
+        const next2Idx = (idx + 2) % projects.length;
+        const rowEl = document.getElementById("stamp-row");
+
+        [prevIdx, nextIdx, next2Idx].forEach((pi, pos) => {
+          const p = projects[pi];
+          if (!p) return;
+          const a = document.createElement("a");
+          a.href = `index.html?id=${encodeURIComponent(p.id)}&embed=1`;
+          a.className = `mini-stamp ${pos === 1 ? "center" : "side"}`;
+          a.title = p.title;
+          const img = document.createElement("img");
+          img.src = p.art ? `../${p.art}` : "";
+          img.alt = p.title;
+          a.appendChild(img);
+          rowEl.appendChild(a);
+        });
+
+        const nextProject = projects[nextIdx];
+        const nextLink = document.getElementById("next-link");
+        nextLink.textContent = `${nextProject.title} →`;
+        nextLink.href = `index.html?id=${encodeURIComponent(nextProject.id)}&embed=1`;
       }
 
       document.getElementById("close-btn").addEventListener("click", () => {
