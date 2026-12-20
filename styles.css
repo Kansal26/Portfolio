@@ -1,0 +1,396 @@
+:root {
+  --crimson: #c8283a;
+  --cream: #ece6d6;
+  --ink: #1a1815;
+  --muted: #5a534a;
+  --link: #0b57d0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--crimson);
+  color: var(--ink);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.case {
+  overflow: hidden;
+}
+
+/* WebGL Canvas */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  touch-action: pan-y;
+  z-index: 1;
+}
+
+body.on #scene {
+  opacity: 1;
+}
+
+/* Scroll Track */
+#track {
+  position: relative;
+  width: 1px;
+  height: 460vh;
+  pointer-events: none;
+}
+
+/* 3D Stamp Coin-Flip Loader */
+#load {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--crimson);
+  perspective: 1400px;
+  transition: opacity 0.65s ease;
+}
+
+#load.out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-stage {
+  position: relative;
+  width: 168px;
+  height: 204px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.stamp-card {
+  position: relative;
+  width: 148px;
+  height: 184px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.stamp-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 6px;
+  background: var(--cream);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  border: 4px dashed rgba(200, 40, 58, 0.35);
+}
+
+.stamp-face.back {
+  transform: rotateY(180deg);
+}
+
+.stamp-badge {
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stamp-art {
+  flex: 1;
+  margin: 10px 0;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-family: "Fraunces", serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.stamp-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sh {
+  position: absolute;
+  bottom: -24px;
+  width: 118px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(60, 8, 14, 0.42), rgba(60, 8, 14, 0) 70%);
+  will-change: transform, opacity;
+}
+
+/* Floating UI Controls */
+#minimal {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  z-index: 20;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(236, 230, 214, 0.92);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+#minimal:hover {
+  transform: translateY(-1px);
+  background: #f5f0e3;
+}
+
+#sound {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 20;
+  border: 0;
+  cursor: pointer;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(236, 230, 214, 0.92);
+  color: var(--ink);
+  font-family: "Geist Mono", monospace;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+#sound:hover {
+  transform: translateY(-1px);
+  background: #f5f0e3;
+}
+
+#sound[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+#more {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(236, 230, 214, 0.88);
+  color: var(--ink);
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: opacity 0.35s ease;
+}
+
+#more.hide {
+  opacity: 0;
+}
+
+/* Coloring Sheet Toolbar */
+#colour-bar {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(236, 230, 214, 0.94);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#colour-bar.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.active {
+  border-color: var(--ink);
+  transform: scale(1.12);
+}
+
+.cbar-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.cbar-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Flying Stamp & Case Study Iframe Overlay */
+#fly {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  display: none;
+  transform-origin: center center;
+}
+
+#case {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  background: rgba(26, 24, 21, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+#case.open {
+  display: block;
+}
+
+#case iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  transform: translateY(105vh) rotate(2.5deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#case.in iframe {
+  transform: translateY(0) rotate(0deg);
+}
+
+/* Accessible & No-WebGL Fallback (<main class="copy">) */
+main.copy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+main.copy:focus-within {
+  clip-path: none;
+  width: min(640px, calc(100vw - 32px));
+  height: auto;
+  max-height: 85vh;
+  overflow: auto;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--cream);
+  padding: 36px 32px;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+body.nogl #load,
+body.nogl #scene,
+body.nogl #track,
+body.nogl #sound,
+body.nogl #more,
+body.nogl #colour-bar {
+  display: none;
+}
+
+body.nogl main.copy {
+  position: relative;
+  clip-path: none;
+  width: min(620px, 100%);
+  height: auto;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 64px 40px 80px;
+  background: var(--cream);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+main.copy h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+main.copy .sub {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+main.copy p {
+  line-height: 1.65;
+  margin: 0 0 28px;
+}
+
+main.copy h2 {
+  font-size: 14px;
+  font-family: "Geist Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 32px 0 12px;
+}
+
+main.copy ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+main.copy a {
+  color: var(--link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #case iframe,
+  #scene,
+  #load {
+    transition: opacity 0.25s ease;
+  }
+}
