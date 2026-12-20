@@ -6,6 +6,40 @@
     bio: "I design and engineer thoughtful software, interfaces, and interactive web experiences. This is a placeholder bio — update data.js with your own story, background, and what you're looking for next.",
     email: "adikansal2608@gmail.com",
     location: "India",
+    gallery: [
+      {
+        id: "photo-1",
+        caption: "Always building something",
+        note: "Late nights, fresh tabs, and shipping ideas.",
+        date: "01 · ME",
+        accent: "#d94f3d",
+        image: "" // drop a path like "photos/me-1.jpg"
+      },
+      {
+        id: "photo-2",
+        caption: "Coffee & messy sketches",
+        note: "Every product starts on paper first.",
+        date: "02 · CRAFT",
+        accent: "#2d6a4f",
+        image: ""
+      },
+      {
+        id: "photo-3",
+        caption: "Curious by default",
+        note: "Taking things apart to see how they tick.",
+        date: "03 · LIFE",
+        accent: "#3b5998",
+        image: ""
+      },
+      {
+        id: "photo-4",
+        caption: "Outside the screen",
+        note: "Sunsets, music, and good conversations.",
+        date: "04 · VIBE",
+        accent: "#c87d28",
+        image: ""
+      }
+    ],
     links: [
       { label: "Email", href: "mailto:adikansal2608@gmail.com", text: "adikansal2608@gmail.com" },
       { label: "GitHub", href: "https://github.com/Kansal26", text: "GitHub" },
