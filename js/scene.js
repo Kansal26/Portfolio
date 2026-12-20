@@ -60,25 +60,25 @@
   }
 
   vec3 gingham(vec2 w) {
-    float cell = 42.0;
+    float cell = 38.0;
     vec2 g = fract(w / cell);
-    float sx = smoothstep(0.46, 0.50, g.x) * (1.0 - smoothstep(0.96, 1.0, g.x));
-    float sy = smoothstep(0.46, 0.50, g.y) * (1.0 - smoothstep(0.96, 1.0, g.y));
+    float sx = smoothstep(0.47, 0.50, g.x) * (1.0 - smoothstep(0.97, 1.0, g.x));
+    float sy = smoothstep(0.47, 0.50, g.y) * (1.0 - smoothstep(0.97, 1.0, g.y));
 
     // Fine woven thread texture
-    float weaveX = sin(w.x * 2.2) * 0.5 + 0.5;
-    float weaveY = sin(w.y * 2.2) * 0.5 + 0.5;
-    float weave = mix(weaveX, weaveY, 0.5) * 0.045;
+    float weaveX = sin(w.x * 2.4) * 0.5 + 0.5;
+    float weaveY = sin(w.y * 2.4) * 0.5 + 0.5;
+    float weave = mix(weaveX, weaveY, 0.5) * 0.038;
 
-    vec3 cream = vec3(0.985, 0.972, 0.945);
-    vec3 crimson = vec3(0.89, 0.13, 0.19);
-    vec3 deep = vec3(0.71, 0.06, 0.11);
+    vec3 cream = vec3(0.955, 0.942, 0.918);
+    vec3 midRed = vec3(0.84, 0.36, 0.39);
+    vec3 deepRed = vec3(0.76, 0.11, 0.16);
 
     vec3 col = cream;
-    col = mix(col, mix(cream, crimson, 0.68), sx);
-    col = mix(col, mix(cream, crimson, 0.68), sy);
-    col = mix(col, deep, sx * sy * 0.9);
-    return col - weave * 0.65;
+    col = mix(col, midRed, sx);
+    col = mix(col, midRed, sy);
+    col = mix(col, deepRed, sx * sy);
+    return col - weave;
   }
 
   float canopyShadow(vec2 w) {
@@ -115,12 +115,12 @@
     vec3 base = gingham(world);
     float canopy = canopyShadow(world);
 
-    vec3 sun = vec3(1.04, 1.02, 0.98);
-    vec3 amb = vec3(0.68, 0.66, 0.7);
-    vec3 light = mix(amb * 0.88, sun * (0.82 + diff * 0.3), mix(0.62, 1.0, canopy));
+    vec3 sun = vec3(1.0, 0.99, 0.965);
+    vec3 amb = vec3(0.62, 0.61, 0.66);
+    vec3 light = mix(amb * 0.86, sun * (0.78 + diff * 0.32), mix(0.54, 1.0, canopy));
 
     // Soft vignette at edges
-    float vig = 1.0 - smoothstep(0.6, 1.4, length(vUv - 0.5) * 1.45) * 0.12;
+    float vig = 1.0 - smoothstep(0.6, 1.4, length(vUv - 0.5) * 1.45) * 0.14;
     outColor = vec4(base * light * vig, 1.0);
   }`;
 
