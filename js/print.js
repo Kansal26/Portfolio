@@ -272,5 +272,79 @@
     return c;
   }
 
-  window.Print = { paper, heroCard, drawHeroReel, stamp, contactCard };
+  function polaroid(item, index, onLoad) {
+    const w = 420;
+    const h = 500;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    function render(img) {
+      paper(ctx, w, h, "#f8f5ee", 200 + index * 13);
+
+      // Subtle Polaroid edge shadow/border
+      ctx.strokeStyle = "rgba(26, 24, 21, 0.1)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+
+      // Inner photo area
+      const px = 28;
+      const py = 28;
+      const pw = w - 56;
+      const ph = 352;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(px, py, pw, ph);
+      ctx.clip();
+
+      if (img) {
+        // Cover-fit real photo
+        const scale = Math.max(pw / img.width, ph / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+      } else {
+        // Warm film-style placeholder until user adds their photo
+        window.Paint.landscape(ctx, px, py, pw, ph, item.accent || "#d94f3d", 70 + index * 29);
+        ctx.fillStyle = "rgba(26, 24, 21, 0.24)";
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = "rgba(255, 250, 240, 0.85)";
+        ctx.font = "500 14px 'Geist Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("ADD YOUR PHOTO IN DATA.JS", px + pw / 2, py + ph / 2);
+        ctx.textAlign = "left";
+      }
+
+      // Film corner date stamp
+      ctx.fillStyle = "rgba(255, 198, 112, 0.9)";
+      ctx.font = "600 14px 'Geist Mono', monospace";
+      ctx.fillText(item.date || `0${index + 1}`, px + 14, py + ph - 16);
+      ctx.restore();
+
+      // Handwritten caption & curiosity note on bottom lip
+      ctx.fillStyle = "#1a1815";
+      ctx.font = "400 30px 'Yellowtail', cursive";
+      ctx.fillText(item.caption || "", 32, 434);
+
+      ctx.fillStyle = "#5a534a";
+      ctx.font = "400 14px 'Geist', sans-serif";
+      ctx.fillText(item.note || "", 32, 468);
+    }
+
+    render(null);
+
+    if (item.image) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        render(img);
+        if (onLoad) onLoad(c);
+      };
+      img.src = item.image;
+    }
+
+    return c;
+  }
+
+  window.Print = { paper, heroCard, drawHeroReel, stamp, contactCard, polaroid };
 })();
