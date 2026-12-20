@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 20px 80px;
+      background: transparent;
+      color: #1a1815;
+      font-family: "Geist", -apple-system, sans-serif;
+    }
+    .letter {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #f5efe2;
+      border-radius: 6px;
+      padding: 48px 44px 56px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      position: relative;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      font-family: "Geist Mono", monospace;
+      font-size: 12px;
+      color: #5a534a;
+    }
+    .close {
+      border: 0;
+      background: #1a1815;
+      color: #f5efe2;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: "Geist Mono", monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    h1 {
+      font-family: "Fraunces", serif;
+      font-size: 40px;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .summary {
+      font-size: 18px;
+      color: #5a534a;
+      margin: 0 0 28px;
+      line-height: 1.5;
+    }
+    .banner {
+      height: 180px;
+      border-radius: 6px;
+      margin-bottom: 32px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: "Fraunces", serif;
+      font-size: 28px;
+    }
+    h2 {
+      font-family: "Geist Mono", monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5a534a;
+      margin: 28px 0 10px;
+    }
+    p, li {
+      line-height: 1.7;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <article class="letter">
+    <div class="top">
+      <span id="meta">CASE STUDY</span>
+      <button class="close" id="close-btn" type="button">← Back to mat</button>
+    </div>
+    <h1 id="title">Project</h1>
+    <p class="summary" id="summary"></p>
+    <div class="banner" id="banner">Visual Placeholder</div>
+    <h2>Overview</h2>
+    <p id="overview"></p>
+    <h2>Highlights</h2>
+    <ul id="highlights"></ul>
+  </article>
+
+  <script src="../data.js"></script>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
+      const projects = (window.PortfolioData && window.PortfolioData.projects) || [];
+      const project = projects.find((p) => p.id === id) || projects[0];
+
+      if (project) {
+        document.title = `${project.title} — Case Study`;
+        document.getElementById("meta").textContent = `${project.tag.toUpperCase()} · ${project.year}`;
+        document.getElementById("title").textContent = project.title;
+        document.getElementById("summary").textContent = project.summary;
+        const banner = document.getElementById("banner");
+        banner.style.background = project.accent;
+        banner.textContent = project.title;
+        document.getElementById("overview").textContent = project.overview;
+        const ul = document.getElementById("highlights");
+        project.highlights.forEach((h) => {
+          const li = document.createElement("li");
+          li.textContent = h;
+          ul.appendChild(li);
+        });
+      }
+
+      document.getElementById("close-btn").addEventListener("click", () => {
+        if (window.parent !== window) {
+          window.parent.postMessage("close-case", "*");
+        } else {
+          window.location.href = "../index.html";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
