@@ -664,133 +664,121 @@
       ctx.fillText("YOUR LOGO HERE", 0, 16);
       ctx.restore();
 
-      // Right side: "Say hi to me" + Gmail, LinkedIn, and GitHub die-cut stickers
+      // Right side: "Say hi to me" + Icon-only die-cut Gmail, LinkedIn, and GitHub stickers
       ctx.fillStyle = "#2449a8";
       ctx.font = "400 42px 'Yellowtail', cursive";
       ctx.textAlign = "center";
-      ctx.fillText("Say hi to me", 772, 198);
+      ctx.fillText("Say hi to me", 772, 206);
 
-      // 1. Gmail die-cut sticker (top)
+      // 1. Gmail icon-only die-cut sticker (top)
       ctx.save();
-      ctx.translate(772, 296);
-      ctx.rotate(-0.02);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+      ctx.translate(772, 304);
+      ctx.rotate(-0.03);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
+      // Tight white vinyl die-cut backing
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.roundRect(-114, -44, 228, 88, 24);
+      ctx.roundRect(-54, -42, 108, 84, 18);
       ctx.fill();
       ctx.shadowColor = "transparent";
 
-      // Multicolor Gmail 'M' icon
-      ctx.save();
-      ctx.translate(-52, 0);
-      ctx.lineWidth = 10;
+      // Official multicolor Gmail 'M' icon
+      ctx.lineWidth = 14;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      // Left blue vertical
       ctx.strokeStyle = "#4285f4";
       ctx.beginPath();
-      ctx.moveTo(-22, 16);
-      ctx.lineTo(-22, -14);
+      ctx.moveTo(-32, 22);
+      ctx.lineTo(-32, -18);
       ctx.stroke();
-      // Right green vertical
+
       ctx.strokeStyle = "#34a853";
       ctx.beginPath();
-      ctx.moveTo(22, 16);
-      ctx.lineTo(22, -14);
+      ctx.moveTo(32, 22);
+      ctx.lineTo(32, -18);
       ctx.stroke();
-      // Left red diagonal
+
       ctx.strokeStyle = "#ea4335";
       ctx.beginPath();
-      ctx.moveTo(-22, -14);
-      ctx.lineTo(0, 4);
+      ctx.moveTo(-32, -18);
+      ctx.lineTo(0, 8);
       ctx.stroke();
-      // Right yellow/red diagonal
+
       ctx.strokeStyle = "#fbbc05";
       ctx.beginPath();
-      ctx.moveTo(22, -14);
-      ctx.lineTo(0, 4);
+      ctx.moveTo(32, -18);
+      ctx.lineTo(0, 8);
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = "#202124";
-      ctx.font = "700 28px 'Geist', sans-serif";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText("Gmail", -12, 2);
-      ctx.restore();
-
-      // 2. LinkedIn die-cut sticker (bottom-left)
+      // 2. LinkedIn icon-only die-cut sticker (bottom-left)
       ctx.save();
-      ctx.translate(702, 444);
-      ctx.rotate(-0.04);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+      ctx.translate(706, 446);
+      ctx.rotate(-0.05);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.roundRect(-58, -58, 116, 116, 26);
+      ctx.roundRect(-50, -50, 100, 100, 22);
       ctx.fill();
       ctx.shadowColor = "transparent";
       ctx.fillStyle = "#0a66c2";
       ctx.beginPath();
-      ctx.roundRect(-50, -50, 100, 100, 20);
+      ctx.roundRect(-43, -43, 86, 86, 16);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 54px 'Geist', sans-serif";
+      ctx.font = "700 50px 'Geist', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("in", 0, 4);
       ctx.restore();
 
-      // 3. GitHub die-cut sticker (bottom-right)
+      // 3. GitHub circular Octocat icon-only die-cut sticker (bottom-right)
       ctx.save();
-      ctx.translate(842, 444);
-      ctx.rotate(0.04);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+      ctx.translate(838, 446);
+      ctx.rotate(0.05);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.roundRect(-58, -58, 116, 116, 26);
+      ctx.arc(0, 0, 51, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowColor = "transparent";
       ctx.fillStyle = "#181717";
       ctx.beginPath();
-      ctx.roundRect(-50, -50, 100, 100, 20);
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crisp white Octocat silhouette
+      // Crisp white Octocat silhouette inside circle
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(0, -4, 24, 0, Math.PI * 2);
+      ctx.arc(0, -4, 21, 0, Math.PI * 2);
       ctx.fill();
-      // Cat ears
       ctx.beginPath();
-      ctx.moveTo(-20, -16);
-      ctx.lineTo(-22, -32);
-      ctx.lineTo(-8, -24);
+      ctx.moveTo(-18, -14);
+      ctx.lineTo(-20, -28);
+      ctx.lineTo(-7, -21);
       ctx.closePath();
       ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(20, -16);
-      ctx.lineTo(22, -32);
-      ctx.lineTo(8, -24);
+      ctx.moveTo(18, -14);
+      ctx.lineTo(20, -28);
+      ctx.lineTo(7, -21);
       ctx.closePath();
       ctx.fill();
-      // Shoulders / body
       ctx.beginPath();
-      ctx.roundRect(-14, 12, 28, 26, 8);
+      ctx.roundRect(-13, 12, 26, 28, 7);
       ctx.fill();
-      // Tail curl
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 5.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-12, 28);
-      ctx.quadraticCurveTo(-28, 28, -32, 16);
+      ctx.moveTo(-11, 26);
+      ctx.quadraticCurveTo(-25, 26, -28, 16);
       ctx.stroke();
       ctx.restore();
 
