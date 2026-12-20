@@ -15,11 +15,15 @@
     tex: scene.createTexture(heroCanvas),
     x: 0,
     y: -30,
-    z: 6,
+    z: 90,
+    baseZ: 6,
     w: 720,
     h: 465,
-    rot: -0.025,
-    curl: 0.14
+    rot: -0.09,
+    baseRot: -0.025,
+    curl: 0.14,
+    baseCurl: 0.14,
+    delay: 0.45
   };
 
   const stampPositions = [
@@ -39,14 +43,17 @@
       tex: scene.createTexture(c),
       x: pos.x,
       y: pos.y,
-      z: 8,
+      z: 110 + i * 24,
       targetZ: 8,
       w: 310,
       h: 380,
-      rot: pos.rot,
+      rot: pos.rot + (i % 2 === 0 ? -0.1 : 0.1),
+      baseRot: pos.rot,
       curl: 0.16,
+      baseCurl: 0.16,
       tiltX: 0,
       tiltY: 0,
+      delay: 0.55 + i * 0.09,
       hidden: false
     };
   });
@@ -61,7 +68,8 @@
     w: 620,
     h: 448,
     rot: 0.02,
-    curl: 0.1
+    curl: 0.1,
+    baseCurl: 0.1
   };
 
   const contactCanvas = window.Print.contactCard(data);
@@ -74,7 +82,8 @@
     w: 580,
     h: 312,
     rot: -0.02,
-    curl: 0.14
+    curl: 0.14,
+    baseCurl: 0.14
   };
 
   const cards = [heroCard, ...stamps, colourCard, contactCard];
@@ -206,9 +215,12 @@
     }
   });
 
+  const startTime = performance.now();
+
   function frame(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
+    const elapsed = (now - startTime) * 0.001;
     const time = now * 0.001;
     const gust = 0.5 + 0.5 * Math.sin(time * 0.42) * Math.cos(time * 0.19);
 
@@ -223,13 +235,30 @@
     scene.state.dragVec[1] *= Math.pow(0.08, dt);
     pointer.speed *= Math.pow(0.05, dt);
 
+    // Staggered drop-in settle for hero card
+    if (elapsed > heroCard.delay) {
+      heroCard.z += (heroCard.baseZ - heroCard.z) * Math.min(1, dt * 7);
+      heroCard.rot += (heroCard.baseRot - heroCard.rot) * Math.min(1, dt * 7);
+    }
+
+    // Staggered drop-in + hover lift for stamps
     for (const s of stamps) {
-      s.z += (s.targetZ - s.z) * Math.min(1, dt * 10);
+      if (elapsed > s.delay) {
+        s.z += (s.targetZ - s.z) * Math.min(1, dt * 9);
+        s.rot += (s.baseRot - s.rot) * Math.min(1, dt * 8);
+      }
+    }
+
+    // Gentle wind-driven page curl flutter across all paper cards
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      const flutter = Math.sin(time * 1.4 + i * 1.3) * 0.045 * (0.4 + gust);
+      c.curl = (c.baseCurl || 0.12) + flutter;
     }
 
     nature.update(dt, gust, pointer);
     butterflies.update(dt, time, cards, pointer);
-    props.update(dt);
+    props.update(dt, gust);
 
     // Render scene
     scene.drawMat(time, gust);
