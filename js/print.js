@@ -376,11 +376,11 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(36, 36, w - 72, h - 72);
 
-      // Inner artwork: classical mythological painting in vintage engraved duotone ink
-      const ix = 52;
-      const iy = 74;
-      const iw = w - 104;
-      const ih = h - 148;
+      // Inner artwork: extend mythological painting to the exact inner rectangle border
+      const ix = 36;
+      const iy = 36;
+      const iw = w - 72;
+      const ih = h - 72;
       ctx.save();
       ctx.beginPath();
       ctx.rect(ix, iy, iw, ih);
