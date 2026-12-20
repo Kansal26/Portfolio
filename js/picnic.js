@@ -112,13 +112,12 @@
   ];
 
   const stamps = data.projects.map((project, i) => {
-    const c = window.Print.stamp(project, i);
     const pos = stampPositions[i % stampPositions.length];
-    return {
+    const card = {
       id: project.id,
       project,
-      canvas: c,
-      tex: scene.createTexture(c),
+      canvas: null,
+      tex: null,
       x: 0,
       y: 780,
       baseX: pos.x,
@@ -135,6 +134,12 @@
       tiltY: 0,
       hidden: false
     };
+    const c = window.Print.stamp(project, i, (updated) => {
+      if (card.tex) scene.updateTexture(card.tex, updated);
+    });
+    card.canvas = c;
+    card.tex = scene.createTexture(c);
+    return card;
   });
 
   const colour = window.Colour.create(scene);

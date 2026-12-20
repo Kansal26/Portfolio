@@ -142,8 +142,14 @@
         document.getElementById("title").textContent = project.title;
         document.getElementById("summary").textContent = project.summary;
         const banner = document.getElementById("banner");
-        banner.style.background = project.accent;
-        banner.textContent = project.title;
+        if (project.art) {
+          banner.style.background = `url(../${project.art}) center/cover no-repeat`;
+          banner.style.height = "260px";
+          banner.textContent = "";
+        } else {
+          banner.style.background = project.accent;
+          banner.textContent = project.title;
+        }
         document.getElementById("problem").textContent = project.problem || "";
         document.getElementById("overview").textContent = project.overview;
 

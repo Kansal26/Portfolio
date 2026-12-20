@@ -324,7 +324,7 @@
     ctx.restore();
   }
 
-  function stamp(project, index) {
+  function stamp(project, index, onLoad) {
     const w = 580;
     const h = 420;
     const c = makeCanvas(w, h);
@@ -339,123 +339,152 @@
     ];
     const ink = inks[index % inks.length];
 
-    // Perforated horizontal postage stamp silhouette
-    const pad = 14;
-    ctx.save();
-    paper(ctx, w, h, ink.paper, 40 + index * 19);
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = "#000";
-    // Trim outer margin
-    ctx.fillRect(0, 0, w, pad);
-    ctx.fillRect(0, h - pad, w, pad);
-    ctx.fillRect(0, 0, pad, h);
-    ctx.fillRect(w - pad, 0, pad, h);
+    function render(img) {
+      ctx.clearRect(0, 0, w, h);
 
-    const r = 6.5;
-    const step = 18;
-    for (let x = pad; x <= w - pad; x += step) {
+      // Perforated horizontal postage stamp silhouette
+      const pad = 14;
+      ctx.save();
+      paper(ctx, w, h, ink.paper, 40 + index * 19);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, w, pad);
+      ctx.fillRect(0, h - pad, w, pad);
+      ctx.fillRect(0, 0, pad, h);
+      ctx.fillRect(w - pad, 0, pad, h);
+
+      const r = 6.5;
+      const step = 18;
+      for (let x = pad; x <= w - pad; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, pad, r, 0, Math.PI * 2);
+        ctx.arc(x, h - pad, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let y = pad; y <= h - pad; y += step) {
+        ctx.beginPath();
+        ctx.arc(pad, y, r, 0, Math.PI * 2);
+        ctx.arc(w - pad, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Ornate double-line engraved border
+      ctx.strokeStyle = ink.main;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, w - 56, h - 56);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(36, 36, w - 72, h - 72);
+
+      // Inner artwork: classical mythological painting in vintage engraved duotone ink
+      const ix = 52;
+      const iy = 74;
+      const iw = w - 104;
+      const ih = h - 148;
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(x, pad, r, 0, Math.PI * 2);
-      ctx.arc(x, h - pad, r, 0, Math.PI * 2);
+      ctx.rect(ix, iy, iw, ih);
+      ctx.clip();
+
+      if (img) {
+        const scale = Math.max(iw / img.width, ih / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.filter = "grayscale(100%) contrast(1.18) brightness(1.04)";
+        ctx.drawImage(img, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+        ctx.filter = "none";
+
+        // Duotone vintage stamp ink wash
+        ctx.globalCompositeOperation = "color";
+        ctx.fillStyle = ink.main;
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(ix, iy, iw, ih);
+        ctx.globalCompositeOperation = "source-over";
+      } else {
+        window.Paint.landscape(ctx, ix, iy, iw, ih, ink.main, 30 + index * 23);
+      }
+
+      // Fine engraving line texture
+      ctx.globalAlpha = 0.12;
+      ctx.strokeStyle = ink.dark;
+      ctx.lineWidth = 1;
+      for (let y = iy; y < iy + ih; y += 5) {
+        ctx.beginPath();
+        ctx.moveTo(ix, y);
+        ctx.lineTo(ix + iw, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = ink.dark;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ix, iy, iw, ih);
+
+      // Top title ribbon banner
+      ctx.fillStyle = ink.main;
+      ctx.beginPath();
+      ctx.roundRect(w * 0.5 - 165, 22, 330, 42, 6);
       ctx.fill();
-    }
-    for (let y = pad; y <= h - pad; y += step) {
-      ctx.beginPath();
-      ctx.arc(pad, y, r, 0, Math.PI * 2);
-      ctx.arc(w - pad, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Ornate double-line engraved border
-    ctx.strokeStyle = ink.main;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(28, 28, w - 56, h - 56);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(36, 36, w - 72, h - 72);
-
-    // Inner monochrome engraved-style artwork
-    const ix = 52;
-    const iy = 74;
-    const iw = w - 104;
-    const ih = h - 148;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(ix, iy, iw, ih);
-    ctx.clip();
-    window.Paint.landscape(ctx, ix, iy, iw, ih, ink.main, 30 + index * 23);
-    // Vintage engraving crosshatch & tint wash
-    ctx.fillStyle = ink.paper;
-    ctx.globalAlpha = 0.24;
-    ctx.fillRect(ix, iy, iw, ih);
-    ctx.globalAlpha = 0.14;
-    ctx.strokeStyle = ink.dark;
-    ctx.lineWidth = 1;
-    for (let y = iy; y < iy + ih; y += 5) {
-      ctx.beginPath();
-      ctx.moveTo(ix, y);
-      ctx.lineTo(ix + iw, y);
+      ctx.strokeStyle = ink.paper;
+      ctx.lineWidth = 2;
       ctx.stroke();
-    }
-    ctx.restore();
 
-    ctx.strokeStyle = ink.dark;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(ix, iy, iw, ih);
-
-    // Top title ribbon banner
-    ctx.fillStyle = ink.main;
-    ctx.beginPath();
-    ctx.roundRect(w * 0.5 - 165, 22, 330, 42, 6);
-    ctx.fill();
-    ctx.strokeStyle = ink.paper;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = ink.paper;
-    ctx.font = "700 24px 'Fraunces', serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(project.title.toUpperCase(), w * 0.5, 44);
-
-    // Top-right circular seal medallion
-    ctx.beginPath();
-    ctx.arc(w - 64, 62, 26, 0, Math.PI * 2);
-    ctx.fillStyle = ink.paper;
-    ctx.fill();
-    ctx.strokeStyle = ink.main;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.fillStyle = ink.dark;
-    ctx.font = "700 16px 'Geist Mono', monospace";
-    ctx.fillText(String(index + 1).padStart(2, "0"), w - 64, 63);
-
-    // Bottom denomination pill badges & tagline
-    const drawBadge = (bx, label) => {
       ctx.fillStyle = ink.paper;
+      ctx.font = "700 24px 'Fraunces', serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(project.title.toUpperCase(), w * 0.5, 44);
+
+      // Top-right circular seal medallion
       ctx.beginPath();
-      ctx.roundRect(bx - 52, h - 68, 104, 34, 17);
+      ctx.arc(w - 64, 62, 26, 0, Math.PI * 2);
+      ctx.fillStyle = ink.paper;
       ctx.fill();
       ctx.strokeStyle = ink.main;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.stroke();
       ctx.fillStyle = ink.dark;
-      ctx.font = "700 14px 'Geist Mono', monospace";
-      ctx.fillText(label, bx, h - 50);
-    };
-    drawBadge(92, project.year);
-    drawBadge(w - 92, `NO. 0${index + 1}`);
+      ctx.font = "700 16px 'Geist Mono', monospace";
+      ctx.fillText(String(index + 1).padStart(2, "0"), w - 64, 63);
 
-    ctx.fillStyle = ink.dark;
-    ctx.font = "600 13px 'Geist Mono', monospace";
-    ctx.fillText(project.tag.toUpperCase(), w * 0.5, h - 50);
-    ctx.textAlign = "left";
+      // Bottom denomination pill badges & tagline
+      const drawBadge = (bx, label) => {
+        ctx.fillStyle = ink.paper;
+        ctx.beginPath();
+        ctx.roundRect(bx - 52, h - 68, 104, 34, 17);
+        ctx.fill();
+        ctx.strokeStyle = ink.main;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = ink.dark;
+        ctx.font = "700 14px 'Geist Mono', monospace";
+        ctx.fillText(label, bx, h - 50);
+      };
+      drawBadge(92, project.year);
+      drawBadge(w - 92, `NO. 0${index + 1}`);
 
-    // Subtle blue wavy postmark cancellation on corner
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    window.Paint.postmark(ctx, 92, h - 108, 28, "POST");
-    ctx.restore();
+      ctx.fillStyle = ink.dark;
+      ctx.font = "600 13px 'Geist Mono', monospace";
+      ctx.fillText(project.tag.toUpperCase(), w * 0.5, h - 50);
+      ctx.textAlign = "left";
+
+      // Subtle blue wavy postmark cancellation on corner
+      ctx.save();
+      ctx.globalAlpha = 0.52;
+      window.Paint.postmark(ctx, 92, h - 108, 28, "POST");
+      ctx.restore();
+    }
+
+    render(null);
+
+    if (project.art) {
+      const img = new Image();
+      img.onload = () => {
+        render(img);
+        if (onLoad) onLoad(c);
+      };
+      img.src = project.art;
+    }
 
     return c;
   }
