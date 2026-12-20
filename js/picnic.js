@@ -29,11 +29,49 @@
     delay: 0.45
   };
 
+  // Personal Polaroid Gallery (Act 2: right after Hero)
+  const galleryPositions = [
+    { x: -330, y: 560, rot: -0.14 },
+    { x: -110, y: 520, rot: -0.04 },
+    { x: 115, y: 540, rot: 0.05 },
+    { x: 335, y: 585, rot: 0.13 }
+  ];
+
+  const gallery = (data.gallery || []).map((item, i) => {
+    const pos = galleryPositions[i % galleryPositions.length];
+    const card = {
+      id: item.id,
+      item,
+      tex: null,
+      x: 0,
+      y: 540,
+      baseX: pos.x,
+      baseY: pos.y,
+      z: 8,
+      hoverZ: 8,
+      w: 255,
+      h: 304,
+      rot: -0.08 + i * 0.05,
+      baseRot: pos.rot,
+      curl: 0.12,
+      baseCurl: 0.12,
+      tiltX: 0,
+      tiltY: 0
+    };
+    const c = window.Print.polaroid(item, i, (updatedCanvas) => {
+      if (card.tex) scene.updateTexture(card.tex, updatedCanvas);
+    });
+    card.tex = scene.createTexture(c);
+    return card;
+  });
+
+  let focusedPhoto = null;
+
   const stampPositions = [
-    { x: -240, y: 540, rot: -0.06 },
-    { x: 230, y: 610, rot: 0.05 },
-    { x: -220, y: 1090, rot: 0.04 },
-    { x: 245, y: 1150, rot: -0.05 }
+    { x: -240, y: 1180, rot: -0.06 },
+    { x: 230, y: 1250, rot: 0.05 },
+    { x: -220, y: 1730, rot: 0.04 },
+    { x: 245, y: 1790, rot: -0.05 }
   ];
 
   const stamps = data.projects.map((project, i) => {
@@ -45,7 +83,7 @@
       canvas: c,
       tex: scene.createTexture(c),
       x: 0,
-      y: 780,
+      y: 1420,
       baseX: pos.x,
       baseY: pos.y,
       z: 8,
@@ -67,7 +105,7 @@
     id: "colour",
     tex: colour.tex,
     x: 0,
-    y: 1710,
+    y: 2360,
     z: 6,
     w: 620,
     h: 448,
@@ -81,7 +119,7 @@
     id: "contact",
     tex: scene.createTexture(contactCanvas),
     x: 0,
-    y: 2310,
+    y: 2960,
     z: 8,
     w: 580,
     h: 312,
@@ -90,7 +128,7 @@
     baseCurl: 0.14
   };
 
-  const cards = [heroCard, ...stamps, colourCard, contactCard];
+  const cards = [heroCard, ...gallery, ...stamps, colourCard, contactCard];
   const nature = window.Nature.create(scene);
   const butterflies = window.Butterflies.create(scene);
   const props = window.Props.create(scene);
@@ -128,8 +166,8 @@
   function updateScroll() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     scrollT = clamp01(window.scrollY / maxScroll);
-    scrollY = -30 + scrollT * 2380;
-    if (moreEl) moreEl.classList.toggle("hide", scrollT > 0.06);
+    scrollY = -30 + scrollT * 3020;
+    if (moreEl) moreEl.classList.toggle("hide", scrollT > 0.05);
     if (colourBar) colourBar.classList.toggle("show", Math.abs(scrollY - colourCard.y) < 380);
   }
 
@@ -155,6 +193,19 @@
     const hitProp = props.hit(w.x, w.y);
     if (hitProp) {
       props.click(hitProp);
+      return;
+    }
+
+    // Click a Polaroid photo to bring it front-and-center (or release it)
+    for (let i = gallery.length - 1; i >= 0; i--) {
+      const g = gallery[i];
+      if (scene.hitCard(g, w.x, w.y)) {
+        focusedPhoto = focusedPhoto === g ? null : g;
+        return;
+      }
+    }
+    if (focusedPhoto) {
+      focusedPhoto = null;
       return;
     }
 
@@ -200,8 +251,21 @@
     scene.state.dragVec[0] += (dx * 0.9 - scene.state.dragVec[0]) * 0.25;
     scene.state.dragVec[1] += (dy * 0.9 - scene.state.dragVec[1]) * 0.25;
 
-    // Hover feedback for stamps & props
+    // Hover feedback for gallery Polaroids, stamps & props
     let hovering = false;
+    for (const g of gallery) {
+      const h = scene.hitCard(g, w.x, w.y);
+      if (h) {
+        hovering = true;
+        g.hoverZ = 28;
+        g.tiltY = (h.u - 0.5) * 0.2;
+        g.tiltX = (h.v - 0.5) * 0.2;
+      } else {
+        g.hoverZ = 8;
+        g.tiltX *= 0.85;
+        g.tiltY *= 0.85;
+      }
+    }
     for (const s of stamps) {
       const h = scene.hitCard(s, w.x, w.y);
       if (h) {
@@ -241,12 +305,12 @@
 
     // Smooth scroll progress
     smoothT += (scrollT - smoothT) * Math.min(1, dt * 8);
-    camY = -30 + smoothT * 2380;
+    camY = -30 + smoothT * 3020;
 
-    // Dynamic camera zoom across acts (zoomed in on hero & coloring sheet, wide on projects)
+    // Dynamic camera zoom across acts (zoomed in on hero & coloring sheet, wide on gallery/projects)
     const baseZoom = Math.min(1, Math.max(0.58, window.innerWidth / 1180));
-    const heroFocus = 1 - easeOutCubic(smoothT / 0.22);
-    const colourFocus = 1 - clamp01(Math.abs(smoothT - 0.73) / 0.18);
+    const heroFocus = 1 - easeOutCubic(smoothT / 0.16);
+    const colourFocus = 1 - clamp01(Math.abs(smoothT - 0.78) / 0.14);
     scene.state.zoom = baseZoom * (1 + heroFocus * 0.09 + colourFocus * 0.06);
     scene.state.camX = Math.sin(time * 0.25) * 6;
     scene.state.camY = camY;
@@ -257,14 +321,14 @@
     pointer.speed *= Math.pow(0.05, dt);
 
     // Live animated showreel inside hero postcard (throttled to ~24fps when visible)
-    if (smoothT < 0.34 && now - lastReelUpdate > 42) {
+    if (smoothT < 0.28 && now - lastReelUpdate > 42) {
       lastReelUpdate = now;
       window.Print.drawHeroReel(heroCtx, time, data);
       scene.updateTexture(heroCard.tex, heroCanvas);
     }
 
-    // Act 1: Hero postcard drop-in, then lift & sweep away on scroll into projects
-    const heroExit = easeOutCubic(smoothT / 0.24);
+    // Act 1: Hero postcard drop-in, then lift & sweep away on scroll into gallery
+    const heroExit = easeOutCubic(smoothT / 0.18);
     const heroTargetZ = (elapsed > heroCard.delay ? heroCard.baseZ : 90) + heroExit * 95;
     const heroTargetY = -30 - heroExit * 130;
     const heroTargetX = -heroExit * 90;
@@ -275,13 +339,35 @@
     heroCard.rot += (heroTargetRot - heroCard.rot) * Math.min(1, dt * 8);
     heroCard.tiltX = heroExit * 0.22;
 
-    // Act 2: Deal/fan out project stamps from a stacked deck as user scrolls into projects
+    // Act 2: Personal Polaroid Gallery fans out from a neat stack
+    for (let i = 0; i < gallery.length; i++) {
+      const g = gallery[i];
+      if (focusedPhoto === g) {
+        g.x += (0 - g.x) * Math.min(1, dt * 10);
+        g.y += (camY - g.y) * Math.min(1, dt * 10);
+        g.z += (260 - g.z) * Math.min(1, dt * 10);
+        g.rot += (0 - g.rot) * Math.min(1, dt * 10);
+        continue;
+      }
+      const fanStart = 0.04 + i * 0.03;
+      const fan = easeOutCubic((smoothT - fanStart) / 0.16);
+      const tx = g.baseX * fan;
+      const ty = 540 + (g.baseY - 540) * fan;
+      const tz = g.hoverZ + Math.sin(fan * Math.PI) * 42 + (1 - fan) * (6 + i * 4);
+      const trot = (-0.06 + i * 0.04) * (1 - fan) + g.baseRot * fan;
+      g.x += (tx - g.x) * Math.min(1, dt * 10);
+      g.y += (ty - g.y) * Math.min(1, dt * 10);
+      g.z += (tz - g.z) * Math.min(1, dt * 10);
+      g.rot += (trot - g.rot) * Math.min(1, dt * 10);
+    }
+
+    // Act 3: Deal/fan out project stamps from a stacked deck
     for (let i = 0; i < stamps.length; i++) {
       const s = stamps[i];
-      const dealStart = 0.08 + i * 0.055;
-      const deal = easeOutCubic((smoothT - dealStart) / 0.22);
+      const dealStart = 0.28 + i * 0.045;
+      const deal = easeOutCubic((smoothT - dealStart) / 0.18);
       const deckX = 0;
-      const deckY = 760 + i * 10;
+      const deckY = 1420 + i * 10;
       const tx = deckX + (s.baseX - deckX) * deal;
       const ty = deckY + (s.baseY - deckY) * deal;
       const tz = s.hoverZ + Math.sin(deal * Math.PI) * 54 + (1 - deal) * (12 + i * 6);
@@ -293,8 +379,8 @@
       s.rot += (trot - s.rot) * Math.min(1, dt * 10);
     }
 
-    // Act 4: Contact card glides in smoothly near bottom
-    const contactIn = easeOutCubic((smoothT - 0.76) / 0.2);
+    // Act 5: Contact card glides in smoothly near bottom
+    const contactIn = easeOutCubic((smoothT - 0.8) / 0.18);
     const contactTargetX = (1 - contactIn) * 160;
     const contactTargetRot = -0.02 + (1 - contactIn) * 0.14;
     contactCard.x += (contactTargetX - contactCard.x) * Math.min(1, dt * 8);
@@ -313,10 +399,13 @@
 
     // Render scene
     scene.drawMat(time, gust);
-    for (const c of cards) scene.drawCard(c);
+    for (const c of cards) {
+      if (c !== focusedPhoto) scene.drawCard(c);
+    }
     nature.draw();
     props.draw();
     butterflies.draw();
+    if (focusedPhoto) scene.drawCard(focusedPhoto);
 
     requestAnimationFrame(frame);
   }

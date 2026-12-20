@@ -46,7 +46,7 @@ body.on #scene {
 #track {
   position: relative;
   width: 1px;
-  height: 460vh;
+  height: 560vh;
   pointer-events: none;
 }
 
