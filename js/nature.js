@@ -53,17 +53,41 @@
     return c;
   }
 
+  function paintPetal(color) {
+    const size = 96;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    ctx.translate(size / 2, size / 2);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -28);
+    ctx.bezierCurveTo(22, -24, 24, 16, 0, 28);
+    ctx.bezierCurveTo(-24, 16, -22, -24, 0, -28);
+    ctx.closePath();
+    ctx.fill();
+    return c;
+  }
+
   function create(scene) {
     const textures = SPECIES.map((s) => scene.createTexture(paintLeaf(s)));
-    const leaves = [];
+    const petalTex = [
+      scene.createTexture(paintPetal("#fff6eb")),
+      scene.createTexture(paintPetal("#ffd8df")),
+      scene.createTexture(paintPetal("#ffe6b3"))
+    ];
 
+    const leaves = [];
     for (let i = 0; i < 18; i++) {
       const tex = textures[i % textures.length];
       leaves.push({
         tex,
         x: (Math.random() - 0.5) * 1800,
         y: (Math.random() - 0.2) * 2600,
-        z: 4 + Math.random() * 14,
+        z: 4 + Math.random() * 10,
+        baseZ: 4 + Math.random() * 10,
+        vz: 0,
         w: 54 + Math.random() * 44,
         h: 54 + Math.random() * 44,
         rot: Math.random() * Math.PI * 2,
@@ -74,28 +98,48 @@
       });
     }
 
+    const petals = Array.from({ length: 14 }, (_, i) => ({
+      tex: petalTex[i % petalTex.length],
+      x: (Math.random() - 0.5) * 1800,
+      y: (Math.random() - 0.2) * 2600,
+      z: 35 + Math.random() * 75,
+      w: 22 + Math.random() * 14,
+      h: 22 + Math.random() * 14,
+      rot: Math.random() * Math.PI * 2,
+      phase: Math.random() * Math.PI * 2,
+      speed: 24 + Math.random() * 28,
+      curl: 0.45
+    }));
+
     function update(dt, gust, pointer) {
       for (const leaf of leaves) {
         // Gentle wind push
         leaf.vx += gust * (12 + (leaf.w * 0.1)) * dt;
         leaf.vy += gust * 6 * dt;
 
-        // Pointer brush interaction
+        // Pointer brush interaction with slight z-hop
         if (pointer && pointer.speed > 40) {
           const dx = leaf.x - pointer.wx;
           const dy = leaf.y - pointer.wy;
           const dist = Math.hypot(dx, dy);
-          if (dist < 110 && dist > 1) {
-            const push = (1 - dist / 110) * 320 * dt;
+          if (dist < 115 && dist > 1) {
+            const push = (1 - dist / 115) * 340 * dt;
             leaf.vx += (dx / dist) * push;
             leaf.vy += (dy / dist) * push;
-            leaf.vrot += (Math.random() - 0.5) * 3.5 * dt;
+            leaf.vz += (1 - dist / 115) * 95 * dt;
+            leaf.vrot += (Math.random() - 0.5) * 4.2 * dt;
           }
         }
 
         leaf.x += leaf.vx * dt;
         leaf.y += leaf.vy * dt;
+        leaf.z += leaf.vz * dt;
         leaf.rot += leaf.vrot * dt;
+
+        // Gravity back to mat
+        leaf.vz -= (leaf.z - leaf.baseZ) * 14 * dt;
+        leaf.vz *= Math.pow(0.12, dt);
+        if (leaf.z < leaf.baseZ) leaf.z = leaf.baseZ;
 
         leaf.vx *= Math.pow(0.18, dt);
         leaf.vy *= Math.pow(0.18, dt);
@@ -104,15 +148,23 @@
         if (leaf.x > 1100) leaf.x = -1100;
         if (leaf.y > 2600) leaf.y = -500;
       }
-    }
 
-    function draw() {
-      for (const leaf of leaves) {
-        scene.drawCard(leaf);
+      for (const p of petals) {
+        p.phase += dt * 1.8;
+        p.x += (p.speed + gust * 45 + Math.sin(p.phase) * 18) * dt;
+        p.y += (p.speed * 0.55 + Math.cos(p.phase * 0.8) * 14) * dt;
+        p.rot += (0.8 + gust * 0.9) * dt;
+        if (p.x > 1100) p.x = -1100;
+        if (p.y > 2600) p.y = -500;
       }
     }
 
-    return { update, draw, leaves };
+    function draw() {
+      for (const leaf of leaves) scene.drawCard(leaf);
+      for (const p of petals) scene.drawCard(p);
+    }
+
+    return { update, draw, leaves, petals };
   }
 
   window.Nature = { create };
