@@ -155,13 +155,13 @@
     id: "contact",
     tex: scene.createTexture(contactCanvas),
     x: 0,
-    y: 2310,
+    y: 2340,
     z: 8,
-    w: 580,
-    h: 312,
-    rot: -0.02,
-    curl: 0.14,
-    baseCurl: 0.14
+    w: 660,
+    h: 440,
+    rot: -0.015,
+    curl: 0.1,
+    baseCurl: 0.1
   };
 
   const cards = [heroCard, workTitleCard, ...stamps, colourCard, contactCard, ...gallery];
@@ -276,8 +276,21 @@
       }
     }
 
-    if (scene.hitCard(contactCard, w.x, w.y)) {
-      window.location.href = `mailto:${data.email}`;
+    const hitContact = scene.hitCard(contactCard, w.x, w.y);
+    if (hitContact) {
+      if (hitContact.u > 0.62) {
+        if (hitContact.v < 0.52) {
+          window.location.href = `mailto:${data.email}`;
+        } else if (hitContact.v < 0.72) {
+          const link = hitContact.u < 0.8 ? data.links[2] : data.links[1];
+          if (link) window.open(link.href, "_blank", "noreferrer");
+        } else {
+          const link = hitContact.u < 0.8 ? data.links[3] : data.links[4];
+          if (link) window.open(link.href, "_blank", "noreferrer");
+        }
+      } else {
+        window.location.href = `mailto:${data.email}`;
+      }
     }
   });
 
@@ -377,13 +390,6 @@
     scene.state.dragVec[0] *= Math.pow(0.08, dt);
     scene.state.dragVec[1] *= Math.pow(0.08, dt);
     pointer.speed *= Math.pow(0.05, dt);
-
-    // Live animated showreel inside hero postcard back (throttled to ~24fps when visible)
-    if (revealed && heroCard.flipped && smoothT < 0.34 && now - lastReelUpdate > 42) {
-      lastReelUpdate = now;
-      window.Print.drawHeroReel(heroCtx, time, data);
-      scene.updateTexture(heroBackTex, heroBackCanvas);
-    }
 
     // Act 0: Scattered Fallen Polaroids -> radial sweep away on click
     for (let i = 0; i < gallery.length; i++) {
