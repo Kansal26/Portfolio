@@ -18,7 +18,7 @@
     return c;
   }
 
-  // Border flood-fill removes solid white studio background while keeping interior white highlights
+  // Sample corner studio background color and flood-fill by color distance + defringe halo
   function cutoutPhoto(img) {
     const size = 512;
     const c = makeCanvas(size);
@@ -32,6 +32,22 @@
 
     const imgData = ctx.getImageData(0, 0, size, size);
     const d = imgData.data;
+
+    // Sample average background RGB from the 4 corners inside the drawn image
+    const samples = [
+      (oy + 4) * size + (ox + 4),
+      (oy + 4) * size + (ox + dw - 5),
+      (oy + dh - 5) * size + (ox + 4),
+      (oy + dh - 5) * size + (ox + dw - 5)
+    ];
+    let bgR = 0, bgG = 0, bgB = 0;
+    for (const s of samples) {
+      bgR += d[s * 4];
+      bgG += d[s * 4 + 1];
+      bgB += d[s * 4 + 2];
+    }
+    bgR /= 4; bgG /= 4; bgB /= 4;
+
     const visited = new Uint8Array(size * size);
     const queue = new Int32Array(size * size);
     let head = 0;
@@ -56,10 +72,14 @@
     while (head < tail) {
       const idx = queue[head++];
       const p = idx * 4;
-      const r = d[p], g = d[p + 1], b = d[p + 2];
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
-      if (r > 232 && g > 232 && b > 232 && maxC - minC < 18) {
+      const a = d[p + 3];
+      const dr = d[p] - bgR;
+      const dg = d[p + 1] - bgG;
+      const db = d[p + 2] - bgB;
+      const dist = Math.hypot(dr, dg, db);
+      const isPad = a === 0;
+
+      if (isPad || dist < 52) {
         d[p + 3] = 0;
         const x = idx % size;
         const y = (idx - x) / size;
@@ -67,9 +87,10 @@
         if (x < size - 1) push(idx + 1);
         if (y > 0) push(idx - size);
         if (y < size - 1) push(idx + size);
-      } else if (r > 215 && g > 215 && b > 215 && maxC - minC < 20) {
-        // Soft feather on anti-aliased edge
-        d[p + 3] = Math.round((255 - maxC) * 4.5);
+      } else if (dist < 88) {
+        // Smooth feathered edge to prevent white halo
+        const t = (dist - 52) / 36;
+        d[p + 3] = Math.round(t * t * 255);
       }
     }
 
