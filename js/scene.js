@@ -70,15 +70,15 @@
     float weaveY = sin(w.y * 2.2) * 0.5 + 0.5;
     float weave = mix(weaveX, weaveY, 0.5) * 0.045;
 
-    vec3 cream = vec3(0.935, 0.905, 0.845);
-    vec3 crimson = vec3(0.785, 0.165, 0.235);
-    vec3 deep = vec3(0.56, 0.09, 0.145);
+    vec3 cream = vec3(0.985, 0.972, 0.945);
+    vec3 crimson = vec3(0.89, 0.13, 0.19);
+    vec3 deep = vec3(0.71, 0.06, 0.11);
 
     vec3 col = cream;
-    col = mix(col, mix(cream, crimson, 0.58), sx);
-    col = mix(col, mix(cream, crimson, 0.58), sy);
-    col = mix(col, deep, sx * sy * 0.85);
-    return col - weave;
+    col = mix(col, mix(cream, crimson, 0.68), sx);
+    col = mix(col, mix(cream, crimson, 0.68), sy);
+    col = mix(col, deep, sx * sy * 0.9);
+    return col - weave * 0.65;
   }
 
   float canopyShadow(vec2 w) {
@@ -115,12 +115,12 @@
     vec3 base = gingham(world);
     float canopy = canopyShadow(world);
 
-    vec3 sun = vec3(1.0, 0.99, 0.965);
-    vec3 amb = vec3(0.56, 0.56, 0.62);
-    vec3 light = mix(amb * 0.82, sun * (0.72 + diff * 0.38), mix(0.46, 1.0, canopy));
+    vec3 sun = vec3(1.04, 1.02, 0.98);
+    vec3 amb = vec3(0.68, 0.66, 0.7);
+    vec3 light = mix(amb * 0.88, sun * (0.82 + diff * 0.3), mix(0.62, 1.0, canopy));
 
     // Soft vignette at edges
-    float vig = 1.0 - smoothstep(0.55, 1.35, length(vUv - 0.5) * 1.45) * 0.18;
+    float vig = 1.0 - smoothstep(0.6, 1.4, length(vUv - 0.5) * 1.45) * 0.12;
     outColor = vec4(base * light * vig, 1.0);
   }`;
 
