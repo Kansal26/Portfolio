@@ -84,6 +84,8 @@
       vy: (Math.random() - 0.5) * 90,
       rot: 0,
       phase: Math.random() * Math.PI * 2,
+      glideTimer: 1.5 + Math.random() * 2.5,
+      gliding: false,
       state: "fly",
       timer: 2 + Math.random() * 4,
       target: null
@@ -100,6 +102,7 @@
           const dist = Math.hypot(dx, dy);
           if (dist < 110 && dist > 1) {
             b.state = "fly";
+            b.gliding = false;
             b.target = null;
             b.timer = 2.5 + Math.random() * 2;
             b.vx += (dx / dist) * 520 * dt;
@@ -120,9 +123,16 @@
           continue;
         }
 
-        // Flying state
-        b.phase += dt * 14;
-        b.z += (88 + Math.sin(time * 2.2 + b.phase * 0.1) * 22 - b.z) * Math.min(1, dt * 3);
+        // Periodic gliding vs flapping
+        b.glideTimer -= dt;
+        if (b.glideTimer <= 0) {
+          b.gliding = !b.gliding;
+          b.glideTimer = b.gliding ? 0.65 + Math.random() * 0.7 : 1.6 + Math.random() * 2.2;
+        }
+
+        b.phase += dt * (b.gliding ? 2.2 : 15);
+        const wingBob = b.gliding ? -4 : Math.sin(b.phase) * 5.5;
+        b.z += (88 + Math.sin(time * 2.2 + b.phase * 0.1) * 20 + wingBob - b.z) * Math.min(1, dt * 4);
 
         if (!b.target && b.timer <= 0 && supports && supports.length && Math.random() < 0.45) {
           const card = supports[Math.floor(Math.random() * supports.length)];
@@ -170,7 +180,9 @@
       for (const b of flies) {
         const flap = b.state === "sit"
           ? 0.45 + Math.pow(Math.max(0, Math.sin(b.phase)), 3) * 0.55
-          : 0.35 + Math.abs(Math.sin(b.phase)) * 0.65;
+          : b.gliding
+            ? 0.88 + Math.sin(b.phase) * 0.08
+            : 0.35 + Math.abs(Math.sin(b.phase)) * 0.65;
 
         scene.drawCard({
           tex: b.tex,
