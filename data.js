@@ -13,7 +13,7 @@
         note: "Late nights, fresh tabs, and shipping ideas.",
         date: "01 · ME",
         accent: "#d94f3d",
-        image: "" // drop a path like "photos/me-1.jpg"
+        image: ""
       },
       {
         id: "photo-2",
@@ -37,6 +37,38 @@
         note: "Sunsets, music, and good conversations.",
         date: "04 · VIBE",
         accent: "#c87d28",
+        image: ""
+      },
+      {
+        id: "photo-5",
+        caption: "Weekend wanders",
+        note: "Finding inspiration in everyday details.",
+        date: "05 · WALK",
+        accent: "#7a4988",
+        image: ""
+      },
+      {
+        id: "photo-6",
+        caption: "Desk chaos",
+        note: "Sticky notes, cables, and half-finished prototypes.",
+        date: "06 · DESK",
+        accent: "#b55239",
+        image: ""
+      },
+      {
+        id: "photo-7",
+        caption: "Good playlists only",
+        note: "Lo-fi beats and indie tracks on repeat.",
+        date: "07 · SOUND",
+        accent: "#2a6f97",
+        image: ""
+      },
+      {
+        id: "photo-8",
+        caption: "Say hi anytime",
+        note: "Click to sweep these aside and meet me.",
+        date: "08 · HI",
+        accent: "#bc4749",
         image: ""
       }
     ],
