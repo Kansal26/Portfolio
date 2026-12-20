@@ -81,25 +81,24 @@
     ctx.font = "400 21px 'Geist', sans-serif";
     wrapText(ctx, data.bio, 54, 260, w * 0.48, 33);
 
-    // Right side: mini stamp + address lines + postmark
+    // Right side: live animated showreel frame + address lines + postmark
     ctx.strokeStyle = "rgba(26, 24, 21, 0.25)";
     ctx.setLineDash([5, 4]);
-    ctx.strokeRect(w - 172, 54, 114, 136);
+    ctx.strokeRect(w * 0.6, 54, w * 0.34, 210);
     ctx.setLineDash([]);
-    window.Paint.landscape(ctx, w - 164, 62, 98, 120, "#c8283a", 7);
+    drawHeroReel(ctx, 0, data);
 
-    window.Paint.postmark(ctx, w - 210, 146, 38, (data.location || "INDIA").toUpperCase());
+    window.Paint.postmark(ctx, w * 0.6 + 24, 250, 34, (data.location || "INDIA").toUpperCase());
 
     ctx.fillStyle = "#5a534a";
     ctx.font = "400 16px 'Geist Mono', monospace";
     const lines = [
       "TO: CURIOUS VISITOR",
       "STATUS: OPEN TO WORK",
-      "SCROLL DOWN FOR WORK ↓",
-      "CLICK STAMPS TO OPEN"
+      "SCROLL TO DEAL PROJECTS ↓"
     ];
     lines.forEach((txt, i) => {
-      const ly = 300 + i * 64;
+      const ly = 340 + i * 72;
       ctx.fillText(txt, w * 0.6, ly - 10);
       ctx.beginPath();
       ctx.moveTo(w * 0.6, ly);
@@ -109,6 +108,73 @@
     });
 
     return c;
+  }
+
+  function drawHeroReel(ctx, time, data) {
+    const x = 960 * 0.6 + 8;
+    const y = 62;
+    const w = 960 * 0.34 - 16;
+    const h = 194;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // Animated warm sunset sky + drifting clouds + rolling hills
+    const phase = time * 0.6;
+    const sky = ctx.createLinearGradient(x, y, x, y + h);
+    sky.addColorStop(0, "#1f2a44");
+    sky.addColorStop(0.55, "#c84b31");
+    sky.addColorStop(1, "#f4b97f");
+    ctx.fillStyle = sky;
+    ctx.fillRect(x, y, w, h);
+
+    // Orbiting sun
+    const sunX = x + w * (0.5 + Math.sin(phase * 0.7) * 0.24);
+    const sunY = y + h * (0.42 + Math.cos(phase * 0.7) * 0.08);
+    ctx.fillStyle = "rgba(255, 248, 224, 0.92)";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Drifting clouds
+    ctx.fillStyle = "rgba(255, 245, 232, 0.32)";
+    for (let i = 0; i < 3; i++) {
+      const cx = x + ((time * (18 + i * 7) + i * 110) % (w + 90)) - 45;
+      const cy = y + 34 + i * 24;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 34, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Parallax hills
+    for (let l = 0; l < 3; l++) {
+      ctx.beginPath();
+      const by = y + h * (0.62 + l * 0.13);
+      ctx.moveTo(x, y + h);
+      for (let px = 0; px <= w; px += 10) {
+        const wave = Math.sin(px * 0.025 + time * (0.4 + l * 0.25) + l * 2) * (10 - l * 2);
+        ctx.lineTo(x + px, by + wave);
+      }
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fillStyle = l === 0 ? "rgba(42, 62, 58, 0.55)" : l === 1 ? "rgba(28, 44, 40, 0.78)" : "#17211e";
+      ctx.fill();
+    }
+
+    // Subtle film reel REC / PLAY badge
+    ctx.fillStyle = "rgba(20, 18, 16, 0.55)";
+    ctx.fillRect(x + 10, y + 10, 74, 22);
+    ctx.fillStyle = "#ff5c5c";
+    ctx.beginPath();
+    ctx.arc(x + 22, y + 21, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5efe2";
+    ctx.font = "500 10px 'Geist Mono', monospace";
+    ctx.fillText("REEL 01", x + 32, y + 24);
+
+    ctx.restore();
   }
 
   function stamp(project, index) {
@@ -206,5 +272,5 @@
     return c;
   }
 
-  window.Print = { paper, heroCard, stamp, contactCard };
+  window.Print = { paper, heroCard, drawHeroReel, stamp, contactCard };
 })();
