@@ -1,0 +1,210 @@
+(() => {
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function paper(ctx, w, h, baseColor, seed) {
+    const rand = window.Paint.mulberry32(seed || 101);
+    ctx.fillStyle = baseColor || "#f3ede0";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle tactile fiber strokes
+    ctx.save();
+    for (let i = 0; i < Math.floor((w * h) / 260); i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const len = 3 + rand() * 8;
+      const ang = rand() * Math.PI * 2;
+      ctx.strokeStyle = rand() > 0.5 ? "rgba(120, 102, 82, 0.055)" : "rgba(255, 255, 255, 0.08)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    const words = text.split(/\s+/);
+    let line = "";
+    let cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, cy);
+        line = words[i];
+        cy += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, cy);
+    return cy + lineH;
+  }
+
+  function heroCard(data) {
+    const w = 960;
+    const h = 620;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    paper(ctx, w, h, "#f4eee0", 11);
+
+    // Postcard border & divider
+    ctx.strokeStyle = "rgba(26, 24, 21, 0.14)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+
+    ctx.beginPath();
+    ctx.moveTo(w * 0.56, 56);
+    ctx.lineTo(w * 0.56, h - 56);
+    ctx.stroke();
+
+    // Left side: name, role, bio
+    ctx.fillStyle = "#c8283a";
+    ctx.font = "500 18px 'Geist Mono', monospace";
+    ctx.fillText("POSTCARD · PORTFOLIO", 54, 78);
+
+    ctx.fillStyle = "#1a1815";
+    ctx.font = "700 58px 'Fraunces', serif";
+    ctx.fillText(data.name, 54, 154);
+
+    ctx.fillStyle = "#5a534a";
+    ctx.font = "500 22px 'Geist', sans-serif";
+    ctx.fillText(data.role, 54, 198);
+
+    ctx.fillStyle = "#2b2723";
+    ctx.font = "400 21px 'Geist', sans-serif";
+    wrapText(ctx, data.bio, 54, 260, w * 0.48, 33);
+
+    // Right side: mini stamp + address lines + postmark
+    ctx.strokeStyle = "rgba(26, 24, 21, 0.25)";
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(w - 172, 54, 114, 136);
+    ctx.setLineDash([]);
+    window.Paint.landscape(ctx, w - 164, 62, 98, 120, "#c8283a", 7);
+
+    window.Paint.postmark(ctx, w - 210, 146, 38, (data.location || "INDIA").toUpperCase());
+
+    ctx.fillStyle = "#5a534a";
+    ctx.font = "400 16px 'Geist Mono', monospace";
+    const lines = [
+      "TO: CURIOUS VISITOR",
+      "STATUS: OPEN TO WORK",
+      "SCROLL DOWN FOR WORK ↓",
+      "CLICK STAMPS TO OPEN"
+    ];
+    lines.forEach((txt, i) => {
+      const ly = 300 + i * 64;
+      ctx.fillText(txt, w * 0.6, ly - 10);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.6, ly);
+      ctx.lineTo(w - 54, ly);
+      ctx.strokeStyle = "rgba(26, 24, 21, 0.22)";
+      ctx.stroke();
+    });
+
+    return c;
+  }
+
+  function stamp(project, index) {
+    const w = 440;
+    const h = 540;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    // Perforated postage stamp silhouette
+    const pad = 16;
+    ctx.save();
+    ctx.fillStyle = project.bg || "#f4eee0";
+    ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
+
+    // Punch scalloped perforations around edges
+    ctx.globalCompositeOperation = "destination-out";
+    const r = 9;
+    const step = 26;
+    for (let x = pad; x <= w - pad; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, pad, r, 0, Math.PI * 2);
+      ctx.arc(x, h - pad, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let y = pad; y <= h - pad; y += step) {
+      ctx.beginPath();
+      ctx.arc(pad, y, r, 0, Math.PI * 2);
+      ctx.arc(w - pad, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Inner artwork frame
+    const ix = 42;
+    const iy = 66;
+    const iw = w - 84;
+    const ih = 326;
+    window.Paint.landscape(ctx, ix, iy, iw, ih, project.accent, 30 + index * 17);
+
+    // Stamp number badge
+    ctx.fillStyle = "rgba(244, 238, 224, 0.92)";
+    ctx.fillRect(ix + 14, iy + 14, 62, 34);
+    ctx.fillStyle = "#1a1815";
+    ctx.font = "600 18px 'Geist Mono', monospace";
+    ctx.fillText(String(index + 1).padStart(2, "0"), ix + 31, iy + 37);
+
+    // Top metadata
+    ctx.fillStyle = "#5a534a";
+    ctx.font = "500 16px 'Geist Mono', monospace";
+    ctx.fillText(project.tag.toUpperCase(), 42, 48);
+    ctx.textAlign = "right";
+    ctx.fillText(project.year, w - 42, 48);
+    ctx.textAlign = "left";
+
+    // Bottom title & CTA
+    ctx.fillStyle = "#1a1815";
+    ctx.font = "700 32px 'Fraunces', serif";
+    ctx.fillText(project.title, 42, 444);
+
+    ctx.fillStyle = "#5a534a";
+    ctx.font = "400 17px 'Geist', sans-serif";
+    wrapText(ctx, project.summary, 42, 476, iw, 24);
+
+    return c;
+  }
+
+  function contactCard(data) {
+    const w = 780;
+    const h = 420;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    paper(ctx, w, h, "#f6f0e2", 99);
+    ctx.strokeStyle = "#c8283a";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    ctx.fillStyle = "#c8283a";
+    ctx.font = "600 18px 'Geist Mono', monospace";
+    ctx.fillText("GET IN TOUCH", 54, 78);
+
+    ctx.fillStyle = "#1a1815";
+    ctx.font = "700 44px 'Fraunces', serif";
+    ctx.fillText("Let's build something", 54, 142);
+
+    ctx.fillStyle = "#0b57d0";
+    ctx.font = "500 26px 'Geist Mono', monospace";
+    ctx.fillText(data.email, 54, 214);
+
+    ctx.fillStyle = "#5a534a";
+    ctx.font = "400 20px 'Geist', sans-serif";
+    ctx.fillText("Click this card to send an email, or open the minimal view.", 54, 274);
+
+    window.Paint.postmark(ctx, w - 135, 130, 44, "HELLO");
+    return c;
+  }
+
+  window.Print = { paper, heroCard, stamp, contactCard };
+})();
