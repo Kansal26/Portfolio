@@ -9,23 +9,34 @@
   }
 
   // Build procedural cards
-  const heroCanvas = window.Print.heroCard(data);
-  const heroCtx = heroCanvas.getContext("2d");
+  const heroBackCanvas = window.Print.heroCard(data);
+  const heroCtx = heroBackCanvas.getContext("2d");
+  const heroBackTex = scene.createTexture(heroBackCanvas);
+
+  let heroFrontTex = null;
+  const heroFrontCanvas = window.Print.heroFront((updated) => {
+    if (heroFrontTex) scene.updateTexture(heroFrontTex, updated);
+  });
+  heroFrontTex = scene.createTexture(heroFrontCanvas);
+
   const heroCard = {
     id: "hero",
-    tex: scene.createTexture(heroCanvas),
+    tex: heroFrontTex,
     x: 0,
-    y: -30,
+    y: -10,
     z: 90,
-    baseZ: 6,
-    w: 720,
-    h: 465,
-    rot: -0.09,
-    baseRot: -0.025,
+    baseZ: 8,
+    w: 640,
+    baseW: 640,
+    h: 416,
+    rot: -0.1,
+    baseRot: -0.055,
     curl: 0.14,
     baseCurl: 0.14,
     tiltX: 0,
     tiltY: 0,
+    flipped: false,
+    flipAngle: 0,
     delay: 0.45
   };
 
@@ -218,6 +229,12 @@
       return;
     }
 
+    // Click Hero Postcard to flip between "Psst. CHECK THE BACK" front and bio back
+    if (revealed && scene.hitCard(heroCard, w.x, w.y)) {
+      heroCard.flipped = !heroCard.flipped;
+      return;
+    }
+
     // Clicking any scattered Polaroid sweeps the pile away to reveal the Hero Postcard
     if (!revealed) {
       for (let i = gallery.length - 1; i >= 0; i--) {
@@ -346,11 +363,11 @@
     scene.state.dragVec[1] *= Math.pow(0.08, dt);
     pointer.speed *= Math.pow(0.05, dt);
 
-    // Live animated showreel inside hero postcard (throttled to ~24fps when visible)
-    if (revealed && smoothT < 0.34 && now - lastReelUpdate > 42) {
+    // Live animated showreel inside hero postcard back (throttled to ~24fps when visible)
+    if (revealed && heroCard.flipped && smoothT < 0.34 && now - lastReelUpdate > 42) {
       lastReelUpdate = now;
       window.Print.drawHeroReel(heroCtx, time, data);
-      scene.updateTexture(heroCard.tex, heroCanvas);
+      scene.updateTexture(heroBackTex, heroBackCanvas);
     }
 
     // Act 0: Scattered Fallen Polaroids -> radial sweep away on click
@@ -374,12 +391,20 @@
       }
     }
 
+    // Smooth flip animation for Hero Postcard (Front park <-> Back details)
+    const targetFlip = heroCard.flipped ? Math.PI : 0;
+    heroCard.flipAngle += (targetFlip - heroCard.flipAngle) * Math.min(1, dt * 10);
+    const cosFlip = Math.cos(heroCard.flipAngle);
+    heroCard.tex = cosFlip >= 0 ? heroFrontTex : heroBackTex;
+    heroCard.w = heroCard.baseW * Math.max(0.04, Math.abs(cosFlip));
+    const flipLift = Math.sin(heroCard.flipAngle) * 70;
+
     // Act 1: Hero postcard reveals after sweep, then lifts & sweeps away on scroll into projects
     const heroExit = easeOutCubic(smoothT / 0.24);
     heroCard.hidden = !revealed;
     heroCard.alpha = revEase;
-    const heroTargetZ = (1 - revEase) * 140 + heroCard.baseZ + heroExit * 95;
-    const heroTargetY = -30 + (1 - revEase) * 40 - heroExit * 130;
+    const heroTargetZ = (1 - revEase) * 140 + heroCard.baseZ + flipLift + heroExit * 95;
+    const heroTargetY = -10 + (1 - revEase) * 40 - heroExit * 130;
     const heroTargetX = -heroExit * 90;
     const heroTargetRot = heroCard.baseRot + (1 - revEase) * 0.08 - heroExit * 0.12;
     heroCard.x += (heroTargetX - heroCard.x) * Math.min(1, dt * 9);

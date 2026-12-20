@@ -346,5 +346,71 @@
     return c;
   }
 
-  window.Print = { paper, heroCard, drawHeroReel, stamp, contactCard, polaroid };
+  function heroFront(onLoad) {
+    const w = 960;
+    const h = 620;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    function render(img) {
+      paper(ctx, w, h, "#f4efe2", 19);
+      const pad = 26;
+      const pw = w - pad * 2;
+      const ph = h - pad * 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, pw, ph);
+      ctx.clip();
+
+      if (img) {
+        const scale = Math.max(pw / img.width, ph / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, pad + (pw - dw) / 2, pad + (ph - dh) / 2, dw, dh);
+      } else {
+        window.Paint.landscape(ctx, pad, pad, pw, ph, "#3c6e47", 14);
+      }
+
+      // Subtle warm sunlight overlay
+      const sun = ctx.createLinearGradient(pad, pad, pad + pw, pad + ph);
+      sun.addColorStop(0, "rgba(255, 245, 210, 0.08)");
+      sun.addColorStop(1, "rgba(20, 32, 16, 0.14)");
+      ctx.fillStyle = sun;
+      ctx.fillRect(pad, pad, pw, ph);
+
+      // Bold hand-lettered yellow brush text: "Psst. CHECK THE BACK"
+      ctx.save();
+      ctx.translate(w * 0.48, h * 0.52);
+      ctx.rotate(-0.07);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(18, 28, 12, 0.45)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#f2dc24";
+
+      ctx.font = "400 108px 'Yellowtail', cursive";
+      ctx.fillText("Psst.", -60, -86);
+
+      ctx.font = "700 84px 'Shrikhand', cursive";
+      ctx.fillText("CHECK", 6, 4);
+      ctx.fillText("THE BACK", 16, 92);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    render(null);
+    const img = new Image();
+    img.onload = () => {
+      render(img);
+      if (onLoad) onLoad(c);
+    };
+    img.src = "assets/props/park.jpg";
+
+    return c;
+  }
+
+  window.Print = { paper, heroCard, heroFront, drawHeroReel, stamp, contactCard, polaroid };
 })();
