@@ -150,10 +150,9 @@
     baseCurl: 0.1
   };
 
-  const contactCanvas = window.Print.contactCard(data);
   const contactCard = {
     id: "contact",
-    tex: scene.createTexture(contactCanvas),
+    tex: null,
     x: 0,
     y: 2370,
     z: 8,
@@ -163,6 +162,10 @@
     curl: 0.08,
     baseCurl: 0.08
   };
+  const contactCanvas = window.Print.contactCard(data, (updated) => {
+    if (contactCard.tex) scene.updateTexture(contactCard.tex, updated);
+  });
+  contactCard.tex = scene.createTexture(contactCanvas);
 
   const cards = [heroCard, workTitleCard, ...stamps, colourCard, contactCard, ...gallery];
   const nature = window.Nature.create(scene);

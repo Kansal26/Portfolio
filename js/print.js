@@ -459,212 +459,250 @@
     return c;
   }
 
-  function contactCard(data) {
+  function stripWhiteToSticker(img, maxW, maxH, borderPx = 5) {
+    const scale = Math.min(maxW / img.width, maxH / img.height);
+    const dw = Math.max(1, Math.round(img.width * scale));
+    const dh = Math.max(1, Math.round(img.height * scale));
+    const pad = borderPx + 6;
+    const cw = dw + pad * 2;
+    const ch = dh + pad * 2;
+
+    // 1. Draw logo & strip near-white pixels
+    const cut = makeCanvas(dw, dh);
+    const cCtx = cut.getContext("2d");
+    cCtx.drawImage(img, 0, 0, dw, dh);
+    const data = cCtx.getImageData(0, 0, dw, dh);
+    const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r > 235 && g > 235 && b > 235) {
+        d[i + 3] = 0;
+      }
+    }
+    cCtx.putImageData(data, 0, 0);
+
+    // 2. Build solid white silhouette for thin die-cut sticker border
+    const sil = makeCanvas(dw, dh);
+    const sCtx = sil.getContext("2d");
+    sCtx.drawImage(cut, 0, 0);
+    sCtx.globalCompositeOperation = "source-in";
+    sCtx.fillStyle = "#ffffff";
+    sCtx.fillRect(0, 0, dw, dh);
+
+    // 3. Composite thin white border around the cutout logo
+    const out = makeCanvas(cw, ch);
+    const oCtx = out.getContext("2d");
+    oCtx.shadowColor = "rgba(0, 0, 0, 0.18)";
+    oCtx.shadowBlur = 8;
+    oCtx.shadowOffsetY = 3;
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      oCtx.drawImage(sil, pad + Math.cos(a) * borderPx, pad + Math.sin(a) * borderPx);
+    }
+    oCtx.shadowColor = "transparent";
+    oCtx.drawImage(cut, pad, pad);
+    return out;
+  }
+
+  function contactCard(data, onLoad) {
     const w = 960;
     const h = 640;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
+    const loadedLogos = { lnmiit: null, cbi: null };
 
-    // Warm sunny yellow card base
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(0, 0, w, h, 14);
-    ctx.clip();
-    ctx.fillStyle = "#f5be18";
-    ctx.fillRect(0, 0, w, h);
-
-    // Royal-blue scalloped awning header
-    ctx.fillStyle = "#2449a8";
-    ctx.fillRect(0, 0, w, 108);
-    for (let x = 20; x < w + 20; x += 40) {
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      // Warm sunny yellow card base
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(x, 108, 20, 0, Math.PI);
-      ctx.fill();
-    }
+      ctx.roundRect(0, 0, w, h, 14);
+      ctx.clip();
+      ctx.fillStyle = "#f5be18";
+      ctx.fillRect(0, 0, w, h);
 
-    // Header script title: "✦ Be the next sticker. ✦"
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "400 54px 'Yellowtail', cursive";
-    ctx.textAlign = "center";
-    ctx.fillText("✦  Be the next sticker.  ✦", w * 0.5, 76);
-
-    // Vertical dotted divider
-    ctx.strokeStyle = "rgba(28, 25, 22, 0.28)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 8]);
-    ctx.beginPath();
-    ctx.moveTo(w * 0.6, 152);
-    ctx.lineTo(w * 0.6, h - 42);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Left side: Central Bank of India logo sticker + core skill stickers + empty white placeholder stickers
-    // 1. Central Bank of India prominent die-cut logo sticker (top-left)
-    ctx.save();
-    ctx.translate(288, 198);
-    ctx.rotate(-0.025);
-    ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 5;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(-210, -40, 420, 80, 18);
-    ctx.fill();
-    ctx.shadowColor = "transparent";
-
-    // Iconic red & blue circular emblem mark
-    ctx.save();
-    ctx.translate(-164, 0);
-    ctx.fillStyle = "#005baa";
-    ctx.beginPath();
-    ctx.arc(0, 0, 24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#e31e24";
-    ctx.beginPath();
-    ctx.arc(4, 0, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(-5, 0, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#005baa";
-    ctx.font = "700 24px 'Geist', sans-serif";
-    ctx.fillText("Central Bank of India", -126, -6);
-    ctx.fillStyle = "#e31e24";
-    ctx.font = "600 11px 'Geist Mono', monospace";
-    ctx.fillText("INTERNSHIP · CENTRAL TO YOU SINCE 1911", -126, 17);
-    ctx.restore();
-
-    // 2. Skill & tool stickers + empty white silhouette stickers (like the reference wall)
-    const wallItems = [
-      { type: "sticker", label: "FIGMA", bg: "#1a1815", fg: "#ffffff", x: 145, y: 296, rot: 0.04, pill: true },
-      { type: "sticker", label: "REACT", bg: "#e8f4fd", fg: "#0b57a4", x: 300, y: 296, rot: -0.04, pill: false },
-      { type: "blank",   w: 96, h: 66, x: 455, y: 296, rot: 0.05 },
-      { type: "sticker", label: "WEBGL", bg: "#228b3c", fg: "#ffffff", x: 155, y: 386, rot: -0.03, pill: false },
-      { type: "blank",   w: 150, h: 52, x: 330, y: 386, rot: 0.03 },
-      { type: "blank",   w: 92, h: 52, x: 475, y: 386, rot: -0.05 },
-      { type: "sticker", label: "AI + CODE", bg: "#2449a8", fg: "#ffffff", x: 175, y: 468, rot: 0.02, pill: true },
-      { type: "sticker", label: "UI / UX", bg: "#1a1815", fg: "#f5be18", x: 385, y: 468, rot: -0.03, pill: false }
-    ];
-
-    wallItems.forEach((it) => {
-      ctx.save();
-      ctx.translate(it.x, it.y);
-      ctx.rotate(it.rot);
-      ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-
-      if (it.type === "blank") {
-        // Empty white die-cut sticker placeholder (matching reference)
-        ctx.fillStyle = "#ffffff";
+      // Royal-blue scalloped awning header
+      ctx.fillStyle = "#2449a8";
+      ctx.fillRect(0, 0, w, 108);
+      for (let x = 20; x < w + 20; x += 40) {
         ctx.beginPath();
-        ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 14);
+        ctx.arc(x, 108, 20, 0, Math.PI);
         ctx.fill();
-        // Subtle inner peel-off shadow
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else {
-        ctx.font = "700 22px 'Geist', sans-serif";
-        const tw = ctx.measureText(it.label).width;
-        const bw = tw + 38;
-        const bh = 50;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, it.pill ? 30 : 12);
-        ctx.fill();
-
-        ctx.shadowColor = "transparent";
-        ctx.fillStyle = it.bg;
-        ctx.beginPath();
-        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, it.pill ? 25 : 8);
-        ctx.fill();
-
-        ctx.fillStyle = it.fg;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(it.label, 0, 1);
       }
-      ctx.restore();
-    });
 
-    // Bottom dashed "+ YOUR LOGO HERE" sticker
-    ctx.save();
-    ctx.translate(290, 556);
-    ctx.fillStyle = "#fbf6e8";
-    ctx.beginPath();
-    ctx.roundRect(-105, -34, 210, 68, 16);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(28, 25, 22, 0.35)";
-    ctx.setLineDash([6, 5]);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(-97, -26, 194, 52);
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#3a342e";
-    ctx.font = "600 18px 'Geist Mono', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("+", 0, -4);
-    ctx.font = "600 11px 'Geist Mono', monospace";
-    ctx.fillText("YOUR LOGO HERE", 0, 16);
-    ctx.restore();
+      // Header script title: "✦ Be the next sticker. ✦"
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "400 54px 'Yellowtail', cursive";
+      ctx.textAlign = "center";
+      ctx.fillText("✦  Be the next sticker.  ✦", w * 0.5, 76);
 
-    // Right side: "Say hi to me" + Email pill + 2x2 Social & Resume stickers
-    ctx.fillStyle = "#2449a8";
-    ctx.font = "400 38px 'Yellowtail', cursive";
-    ctx.textAlign = "center";
-    ctx.fillText("Say hi to me", 772, 186);
+      // Vertical dotted divider
+      ctx.strokeStyle = "rgba(28, 25, 22, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 8]);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.6, 152);
+      ctx.lineTo(w * 0.6, h - 42);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    // Email pill button
-    ctx.save();
-    ctx.translate(772, 260);
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(-114, -40, 228, 80, 40);
-    ctx.fill();
-    ctx.fillStyle = "#2449b8";
-    ctx.beginPath();
-    ctx.roundRect(-108, -34, 216, 68, 34);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 24px 'Geist', sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("✉  Email", 0, 1);
-    ctx.restore();
+      // 1. Real LNMIIT & Central Bank of India cutout stickers with thin white border
+      if (loadedLogos.lnmiit) {
+        ctx.save();
+        ctx.translate(215, 202);
+        ctx.rotate(-0.03);
+        ctx.drawImage(loadedLogos.lnmiit, -loadedLogos.lnmiit.width / 2, -loadedLogos.lnmiit.height / 2);
+        ctx.restore();
+      }
+      if (loadedLogos.cbi) {
+        ctx.save();
+        ctx.translate(455, 202);
+        ctx.rotate(0.05);
+        ctx.drawImage(loadedLogos.cbi, -loadedLogos.cbi.width / 2, -loadedLogos.cbi.height / 2);
+        ctx.restore();
+      }
 
-    // 2x2 Social & Resume stickers
-    const socials = [
-      { label: "in", x: 700, y: 392, bg: "#0a66c2", fg: "#ffffff" },
-      { label: "GH", x: 844, y: 392, bg: "#24292f", fg: "#ffffff" },
-      { label: "𝕏",  x: 700, y: 526, bg: "#141414", fg: "#ffffff" },
-      { label: "CV", x: 844, y: 526, bg: "#f6f1e4", fg: "#1c1916" }
-    ];
-    socials.forEach((s) => {
+      // 2. Skill & tool stickers + empty white silhouette stickers
+      const wallItems = [
+        { type: "sticker", label: "FIGMA", bg: "#1a1815", fg: "#ffffff", x: 145, y: 306, rot: 0.04, pill: true },
+        { type: "sticker", label: "REACT", bg: "#e8f4fd", fg: "#0b57a4", x: 300, y: 306, rot: -0.04, pill: false },
+        { type: "blank",   w: 96, h: 64, x: 455, y: 306, rot: 0.05 },
+        { type: "sticker", label: "WEBGL", bg: "#228b3c", fg: "#ffffff", x: 155, y: 392, rot: -0.03, pill: false },
+        { type: "blank",   w: 150, h: 50, x: 330, y: 392, rot: 0.03 },
+        { type: "blank",   w: 92, h: 50, x: 475, y: 392, rot: -0.05 },
+        { type: "sticker", label: "AI + CODE", bg: "#2449a8", fg: "#ffffff", x: 175, y: 470, rot: 0.02, pill: true },
+        { type: "sticker", label: "UI / UX", bg: "#1a1815", fg: "#f5be18", x: 385, y: 470, rot: -0.03, pill: false }
+      ];
+
+      wallItems.forEach((it) => {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        ctx.rotate(it.rot);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+
+        if (it.type === "blank") {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(-it.w / 2, -it.h / 2, it.w, it.h, 14);
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.font = "700 22px 'Geist', sans-serif";
+          const tw = ctx.measureText(it.label).width;
+          const bw = tw + 38;
+          const bh = 50;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2 - 5, -bh / 2 - 5, bw + 10, bh + 10, it.pill ? 30 : 12);
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.fillStyle = it.bg;
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, it.pill ? 25 : 8);
+          ctx.fill();
+
+          ctx.fillStyle = it.fg;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(it.label, 0, 1);
+        }
+        ctx.restore();
+      });
+
+      // Bottom dashed "+ YOUR LOGO HERE" sticker
       ctx.save();
-      ctx.translate(s.x, s.y);
+      ctx.translate(290, 558);
+      ctx.fillStyle = "#fbf6e8";
+      ctx.beginPath();
+      ctx.roundRect(-105, -34, 210, 68, 16);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(28, 25, 22, 0.35)";
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-97, -26, 194, 52);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#3a342e";
+      ctx.font = "600 18px 'Geist Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("+", 0, -4);
+      ctx.font = "600 11px 'Geist Mono', monospace";
+      ctx.fillText("YOUR LOGO HERE", 0, 16);
+      ctx.restore();
+
+      // Right side: "Say hi to me" + Email pill + 2x2 Social & Resume stickers
+      ctx.fillStyle = "#2449a8";
+      ctx.font = "400 38px 'Yellowtail', cursive";
+      ctx.textAlign = "center";
+      ctx.fillText("Say hi to me", 772, 186);
+
+      // Email pill button
+      ctx.save();
+      ctx.translate(772, 260);
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.roundRect(-52, -52, 104, 104, 22);
+      ctx.roundRect(-114, -40, 228, 80, 40);
       ctx.fill();
-      ctx.fillStyle = s.bg;
+      ctx.fillStyle = "#2449b8";
       ctx.beginPath();
-      ctx.roundRect(-46, -46, 92, 92, 18);
+      ctx.roundRect(-108, -34, 216, 68, 34);
       ctx.fill();
-      ctx.fillStyle = s.fg;
-      ctx.font = "700 36px 'Geist', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 24px 'Geist', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(s.label, 0, 2);
+      ctx.fillText("✉  Email", 0, 1);
       ctx.restore();
-    });
 
-    ctx.restore();
+      // 2x2 Social & Resume stickers
+      const socials = [
+        { label: "in", x: 700, y: 392, bg: "#0a66c2", fg: "#ffffff" },
+        { label: "GH", x: 844, y: 392, bg: "#24292f", fg: "#ffffff" },
+        { label: "𝕏",  x: 700, y: 526, bg: "#141414", fg: "#ffffff" },
+        { label: "CV", x: 844, y: 526, bg: "#f6f1e4", fg: "#1c1916" }
+      ];
+      socials.forEach((s) => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(-52, -52, 104, 104, 22);
+        ctx.fill();
+        ctx.fillStyle = s.bg;
+        ctx.beginPath();
+        ctx.roundRect(-46, -46, 92, 92, 18);
+        ctx.fill();
+        ctx.fillStyle = s.fg;
+        ctx.font = "700 36px 'Geist', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(s.label, 0, 2);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    render();
+
+    const loadLogo = (key, src, maxW, maxH) => {
+      const img = new Image();
+      img.onload = () => {
+        loadedLogos[key] = stripWhiteToSticker(img, maxW, maxH, 4.5);
+        render();
+        if (onLoad) onLoad(c);
+      };
+      img.src = src;
+    };
+    loadLogo("lnmiit", "assets/logos/lnmiit.png", 260, 108);
+    loadLogo("cbi", "assets/logos/cbi.jpg", 118, 118);
+
     return c;
   }
 
