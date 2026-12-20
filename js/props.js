@@ -18,11 +18,13 @@
     return c;
   }
 
-  // Sample corner studio background color and flood-fill by color distance + defringe halo
+  // Sample corner studio background color and flood-fill by color distance (crisp 768px)
   function cutoutPhoto(img) {
-    const size = 512;
+    const size = 768;
     const c = makeCanvas(size);
     const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     const scale = Math.min((size - 24) / img.width, (size - 24) / img.height);
     const dw = Math.round(img.width * scale);
     const dh = Math.round(img.height * scale);
@@ -79,7 +81,7 @@
       const dist = Math.hypot(dr, dg, db);
       const isPad = a === 0;
 
-      if (isPad || dist < 52) {
+      if (isPad || dist < 38) {
         d[p + 3] = 0;
         const x = idx % size;
         const y = (idx - x) / size;
@@ -87,9 +89,9 @@
         if (x < size - 1) push(idx + 1);
         if (y > 0) push(idx - size);
         if (y < size - 1) push(idx + size);
-      } else if (dist < 88) {
-        // Smooth feathered edge to prevent white halo
-        const t = (dist - 52) / 36;
+      } else if (dist < 62) {
+        // Tight crisp anti-aliased edge
+        const t = (dist - 38) / 24;
         d[p + 3] = Math.round(t * t * 255);
       }
     }
@@ -131,10 +133,10 @@
     }));
 
     const items = [
-      { id: "cap", x: -495, y: -235, z: 16, baseZ: 16, w: 340, h: 340, r: 120, rotZ: -0.14, flipped: false, flipT: 1 },
-      { id: "coffee", x: 415, y: -255, z: 14, w: 235, h: 235, r: 92, rotZ: 0.08, level: 1, sipPulse: 0 },
-      { id: "radio", x: -350, y: 265, z: 18, w: 270, h: 270, r: 105, rotZ: -0.06, pulse: 0, bobPhase: 0 },
-      { id: "camera", x: 380, y: 275, z: 18, w: 255, h: 255, r: 100, rotZ: -0.58, flash: 0, recoil: 0 }
+      { id: "cap", x: -480, y: -235, z: 16, baseZ: 16, w: 390, h: 390, r: 135, rotZ: -0.14, flipped: false, flipT: 1 },
+      { id: "coffee", x: 385, y: -235, z: 14, w: 235, h: 235, r: 92, rotZ: 0.08, level: 1, sipPulse: 0 },
+      { id: "radio", x: -345, y: 245, z: 18, w: 255, h: 255, r: 100, rotZ: -0.06, pulse: 0, bobPhase: 0 },
+      { id: "camera", x: 355, y: 255, z: 18, w: 250, h: 250, r: 98, rotZ: -0.58, flash: 0, recoil: 0 }
     ];
 
     function hit(wx, wy) {
