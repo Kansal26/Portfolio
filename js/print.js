@@ -379,23 +379,22 @@
       ctx.fillStyle = sun;
       ctx.fillRect(pad, pad, pw, ph);
 
-      // Bold hand-lettered yellow brush text: "Psst. CHECK THE BACK"
+      // Fun hand-scrawled yellow marker text: "Psst. CHECK THE BACK"
       ctx.save();
-      ctx.translate(w * 0.48, h * 0.52);
+      ctx.translate(w * 0.49, h * 0.52);
       ctx.rotate(-0.07);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.shadowColor = "rgba(18, 28, 12, 0.45)";
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = "rgba(18, 28, 12, 0.5)";
+      ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 4;
-      ctx.fillStyle = "#f2dc24";
+      ctx.fillStyle = "#f5df2e";
 
-      ctx.font = "400 108px 'Yellowtail', cursive";
-      ctx.fillText("Psst.", -60, -86);
-
-      ctx.font = "700 84px 'Shrikhand', cursive";
-      ctx.fillText("CHECK", 6, 4);
-      ctx.fillText("THE BACK", 16, 92);
+      ctx.font = "400 84px 'Permanent Marker', cursive";
+      ctx.fillText("Psst.", -72, -88);
+      ctx.font = "400 78px 'Permanent Marker', cursive";
+      ctx.fillText("CHECK", 6, -4);
+      ctx.fillText("THE BACK", 16, 82);
       ctx.restore();
 
       ctx.restore();
@@ -412,5 +411,67 @@
     return c;
   }
 
-  window.Print = { paper, heroCard, heroFront, drawHeroReel, stamp, contactCard, polaroid };
+  function selectedWorkTitle() {
+    const w = 1040;
+    const h = 160;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    const letters = [
+      { ch: "S", bg: "#f4f2ec", fg: "#1d3a8a", font: "700 62px 'Shrikhand', cursive", rot: -0.1, shape: "pill" },
+      { ch: "e", bg: "#f5f3ed", fg: "#181818", font: "700 58px 'Fraunces', serif", rot: 0.06, shape: "rect" },
+      { ch: "L", bg: "#141414", fg: "#ffffff", font: "700 62px 'Geist', sans-serif", rot: -0.05, shape: "rect" },
+      { ch: "e", bg: "#f2c629", fg: "#181818", font: "400 58px 'Cherry Bomb One', cursive", rot: 0.08, shape: "circle" },
+      { ch: "c", bg: "#f5f3ed", fg: "#181818", font: "400 56px 'Bungee', sans-serif", rot: -0.07, shape: "circle" },
+      { ch: "T", bg: "#d93b2b", fg: "#ffffff", font: "400 58px 'Bungee', sans-serif", rot: 0.04, shape: "rect" },
+      { ch: "e", bg: "#f5f3ed", fg: "#181818", font: "400 62px 'Permanent Marker', cursive", rot: -0.06, shape: "rect" },
+      { ch: "d", bg: "#f5f3ed", fg: "#181818", font: "700 62px 'Abril Fatface', serif", rot: 0.07, shape: "rect" },
+      { ch: " ", bg: null },
+      { ch: "W", bg: "#228b3c", fg: "#ffffff", font: "400 54px 'Bungee', sans-serif", rot: -0.05, shape: "rect" },
+      { ch: "O", bg: "#f5f3ed", fg: "#181818", font: "700 58px 'Fraunces', serif", rot: 0.08, shape: "circle" },
+      { ch: "r", bg: "#d9432b", fg: "#ffffff", font: "700 60px 'Geist', sans-serif", rot: -0.08, shape: "rect" },
+      { ch: "k", bg: "#141414", fg: "#ffffff", font: "700 62px 'Abril Fatface', serif", rot: 0.04, shape: "rect" }
+    ];
+
+    let x = 76;
+    letters.forEach((l) => {
+      if (!l.bg) {
+        x += 34;
+        return;
+      }
+      ctx.save();
+      ctx.translate(x, 82);
+      ctx.rotate(l.rot);
+      ctx.shadowColor = "rgba(0,0,0,0.28)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+
+      // White die-cut sticker border
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      if (l.shape === "circle") ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      else ctx.roundRect(-38, -46, 76, 92, 10);
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.fillStyle = l.bg;
+      ctx.beginPath();
+      if (l.shape === "circle") ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      else ctx.roundRect(-32, -40, 64, 80, 6);
+      ctx.fill();
+
+      ctx.fillStyle = l.fg;
+      ctx.font = l.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(l.ch, 0, 3);
+      ctx.restore();
+
+      x += 78;
+    });
+
+    return c;
+  }
+
+  window.Print = { paper, heroCard, heroFront, selectedWorkTitle, drawHeroReel, stamp, contactCard, polaroid };
 })();
