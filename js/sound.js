@@ -112,5 +112,5 @@
   const btn = document.getElementById("sound");
   if (btn) btn.addEventListener("click", toggle);
 
-  window.Garden = { set, toggle, play };
+  window.Garden = { set, toggle, play, isPlaying: () => on };
 })();
